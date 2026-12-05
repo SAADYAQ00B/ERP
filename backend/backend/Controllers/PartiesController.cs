@@ -1,0 +1,204 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using backend.Data;
+using backend.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace backend.Controllers
+{
+[ApiController]
+[Route("api/[controller]")]
+	public class PartiesController : ControllerBase
+	{
+
+		private readonly appDb _context;
+		private readonly ILogger<PartiesController> _logger;
+
+		public PartiesController(appDb context, ILogger<PartiesController> logger)
+		{
+			_context = context;
+			_logger = logger;
+		}
+
+		[HttpPost("POST")]
+		public async Task <IActionResult> AddParties([FromBody] Parties parties)
+		{
+
+		try{
+			if(parties == null)
+			{
+					return BadRequest(new { message = "Invalid Data" });
+			}
+
+			if(string.IsNullOrWhiteSpace(parties.Name))
+			{
+					return BadRequest(new { message = "Name Is Required" });
+			}
+
+				var phone = parties.Phone?.Trim();
+
+		
+			if(string.IsNullOrWhiteSpace(phone))
+			{
+					return BadRequest(new { message = "Phone number is required" });
+			}
+				if (phone.Length != 11 || !phone.All(char.IsDigit))
+				{
+					return BadRequest(new { message = "Phone Number Must Be 11 Digits" });
+				}
+
+				if (parties.OpeningBalance <0)
+			{
+					return BadRequest(new { message = "Opening Balance Cannot be negative" });
+			}
+
+				bool exists = await _context.Parties.AnyAsync(p => p.Phone == phone);
+				if (exists)
+				{
+					return Conflict(new { message = "Phone Number already exists. Plz try again" });
+				}
+
+				parties.Name = parties.Name.Trim();
+				parties.Phone = phone;
+				parties.Address = parties.Address?.Trim();
+
+				_context.Parties.Add(parties);
+				await _context.SaveChangesAsync();
+
+				return Ok(new { message = "Parties Add Successfully" });
+
+			}
+			catch(Exception ex)
+			{
+				_logger.LogError(ex, "Error While Adding Parties");
+				return StatusCode(500, new { message = "Something Went Wrong. PLz Try Again Later.." });
+			}
+		
+
+		
+
+		}
+
+		[HttpGet("GET")]
+		public async Task<IActionResult> GetParties() 
+		{
+		try{
+				var Parties = await _context.Parties.ToListAsync();
+				return Ok(Parties);
+		}
+		catch(Exception ex)
+		{
+				_logger.LogError(ex, "Error While Loading Parties");
+				return StatusCode(500, new { message = "Could Not Load Parties"});
+		}
+		}
+
+
+		[HttpGet("search")]
+
+		public async Task<IActionResult> searching([FromQuery] string? keyword)
+		{
+			try{
+			if(string.IsNullOrWhiteSpace(keyword))
+			{
+					return Ok(new { message = "Plz Enter A Name Or Phone" });
+			}
+
+				keyword = keyword.Trim();
+
+				var results = await _context.Parties
+				.AsNoTracking()
+				.Where(p => p.Name.Contains(keyword) || p.Phone.Contains(keyword))
+				.ToListAsync();
+
+				if(results.Count == 0)
+				{
+					return Ok(new { message = "No Parties Found" });
+				}
+
+				return Ok(results);
+
+			}
+			catch(Exception ex)
+			{
+				_logger.LogError(ex, "Error While Searching the Parties  with Keyword {keyword}",keyword);
+				return Ok(new { message = "Search Failed. Plz Try Again!" });
+			}
+		}
+
+		[HttpPut("Edit")]
+
+		public async Task<IActionResult> editpart([FromBody] Parties parties)
+		{
+			try
+			{
+				if (string.IsNullOrWhiteSpace(parties.Name))
+				{
+					return BadRequest(new { message = "Name Is Required" });
+				}
+
+				var phone = parties.Phone?.Trim();
+
+
+				if (string.IsNullOrWhiteSpace(phone))
+				{
+					return BadRequest(new { message = "Phone number is required" });
+				}
+				if (phone.Length != 11 || !phone.All(char.IsDigit))
+				{
+					return BadRequest(new { message = "Phone Number Must Be 11 Digits" });
+				}
+
+				var existingparties = await _context.Parties.FindAsync(parties.Id);
+
+				if (existingparties == null)
+				{
+					return NotFound(new { message = "Parties Not Found!.." });
+				}
+
+				bool phoneExists = await _context.Parties.AnyAsync(s => s.Phone == phone && s.Id != parties.Id);
+				if (phoneExists)
+				{
+					return Conflict(new { message = "This Phone Number Already Exists!.." });
+				}
+
+				existingparties.Name = parties.Name.Trim();
+				existingparties.Phone = phone;
+				existingparties.Address = parties.Address?.Trim();
+
+				await _context.SaveChangesAsync();
+
+				return Ok(new { message = "Party Updated Successfully" });
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, "Error while editing Parties {Id}", parties?.Id);
+				return StatusCode(500, new { message = "Something Went Wrong!.." });
+			}
+		}
+
+
+		[HttpDelete("Delete/{id}")]
+		public async Task<IActionResult> deleteparty(int id)
+		{
+			try
+			{
+				var partyrec = await _context.Parties.FindAsync(id);
+
+				if (partyrec == null)
+				{
+					return NotFound(new { message = "Parties Not Found!.." });
+				}
+				_context.Parties.Remove(partyrec);
+				await _context.SaveChangesAsync();
+				return Ok(new { message = "Parties Delete Successfully!.." });
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, "Error While Deleting Parties{Id}", id);
+				return StatusCode(500, new { message = "Something Went Wrong!.." });
+			}
+
+		}
+
+	}
+}

@@ -1,0 +1,17 @@
+# Frontend (Angular)
+node_modules/
+dist/
+.angular/
+.env
+
+# Backend (ASP.NET Web API)
+bin/
+obj/
+.vs/
+*.user
+*.suo
+appsettings.Development.json
+
+# Windows System Files
+Thumbs.db
+.DS_Store

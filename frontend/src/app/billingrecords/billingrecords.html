@@ -1,0 +1,89 @@
+<div class="container">
+<div class="page-header">
+     <h3>Billing Records</h3>
+    <p>Review all saved invoices</p>
+</div>
+
+<dx-data-grid
+[dataSource]="sales()"
+    keyExpr="id"
+    [showBorders]="true"
+    [columnAutoWidth]="true"
+    [allowColumnResizing]="true"
+    noDataText="No bills yet"
+    (onRowRemoving)="onRowRemoving($event)"
+  >
+    <dxo-search-panel [visible]="true" [width]="250" placeholder="Search invoice or customer..."></dxo-search-panel>
+
+    <dxo-editing mode="row" [allowDeleting]="true">
+  <dxo-texts confirmDeleteMessage="Delete this bill? Stock will be returned, and if it is a credit bill, the party's balance will decrease."></dxo-texts>
+</dxo-editing>
+
+      <dxo-paging [pageSize]="10"></dxo-paging>
+    <dxo-pager
+      [visible]="true"
+      [showPageSizeSelector]="true"
+      [allowedPageSizes]="[5, 10, 20, 50]"
+      [showInfo]="true"
+      [showNavigationButtons]="true"
+    ></dxo-pager>
+
+        <dxi-column dataField="billNo" caption="Invoice" [width]="110"></dxi-column>
+    <dxi-column dataField="customerName" caption="Customer"></dxi-column>
+    <dxi-column dataField="paymentType" caption="Payment" [width]="100"></dxi-column>
+    <dxi-column dataField="date" caption="Date" dataType="date" format="dd MMM yyyy"></dxi-column>
+    <dxi-column dataField="subTotal" caption="Subtotal" dataType="number"></dxi-column>
+    <dxi-column dataField="discount" caption="Discount" dataType="number"></dxi-column>
+    <dxi-column dataField="totalAmount" caption="Total" dataType="number"></dxi-column>
+    <dxi-column dataField="paidAmount" caption="Received" dataType="number"></dxi-column>
+
+ <dxi-column type="buttons" caption="Actions" [width]="140">
+  <dxi-button hint="Print" icon="print" [onClick]="onPrintClick"></dxi-button>
+  <dxi-button hint="Edit" icon="edit" [onClick]="onEditClick"></dxi-button>
+  <dxi-button name="delete"></dxi-button>
+</dxi-column>
+
+</dx-data-grid>
+
+
+@if (printData(); as b) {
+  <div class="print-area">
+    <h2 class="p-center">Mohsin and Brother's Fabric</h2>
+    <p class="p-center">Invoice: {{ b.billNo }}</p>
+    <p>Date: {{ b.date | date:'dd MMM yyyy, h:mm a' }}</p>
+    <p>Customer: {{ b.customerName }} ({{ b.paymentType }})</p>
+
+    <table class="p-table">
+      <thead>
+        <tr><th>Item</th><th>Qty</th><th>Rate</th><th>Total</th></tr>
+      </thead>
+      <tbody>
+        @for (r of b.items; track $index) {
+          <tr>
+            <td>{{ r.fabricName }} - {{ r.colour }}</td>
+            <td>{{ r.quantity }} {{ r.unit }}</td>
+            <td>{{ r.saleRate }}</td>
+            <td>{{ r.total }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <div class="p-sum"><span>Subtotal</span><span>Rs {{ b.subTotal }}</span></div>
+    <div class="p-sum"><span>Discount</span><span>Rs {{ b.discount }}</span></div>
+    <div class="p-sum p-bold"><span>Total</span><span>Rs {{ b.total }}</span></div>
+
+    @if (b.paymentType === 'Credit') {
+      <div class="p-sum"><span>Received</span><span>Rs {{ b.paid }}</span></div>
+      <div class="p-sum p-bold"><span>Remaining</span><span>Rs {{ b.remaining }}</span></div>
+    }
+
+    <p class="p-center">Thank you!</p>
+  </div>
+}
+
+
+
+
+
+</div>

@@ -1,0 +1,236 @@
+/* ========= Theme variables ========= */
+:host {
+  --green: #0f2a21;
+  --lime: #d8f34a;
+  --text: #1c2430;
+  --muted: #7b8794;
+  --lavender: #8f98c9;
+  --border: #e3e8ee;
+  --bg-soft: #f5f7fa;
+  --radius: 14px;
+  font-family: inherit;
+  display: block;
+}
+
+:host ::ng-deep .dx-widget,
+:host ::ng-deep .dx-widget input,
+:host ::ng-deep .dx-widget .dx-texteditor-input,
+:host ::ng-deep .dx-list-item,
+:host ::ng-deep .dx-button-text {
+  font-family: inherit !important;
+}
+
+
+.container {
+  box-sizing: border-box;
+  padding: 24px 28px 28px;
+  color: var(--text);
+}
+
+.page-header { margin-bottom: 20px; }
+.page-header h3 { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2; }
+.page-header p  { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+
+/* ========= Layout ========= */
+.pos-layout {
+  display: grid;
+  grid-template-columns: 1fr 440px;
+  gap: 24px;
+  align-items: start;
+  padding: 0;
+}
+
+.pos-left { display: block; }
+
+
+.supplier-box {
+  max-width: 300px;
+  margin-bottom: 16px;
+}
+
+/* ========= Left: fabric list ========= */
+.pos-list {
+  height: auto !important;
+  max-width: none;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: visible;
+}
+
+/* Search box: apna padding aur neeche line */
+::ng-deep .pos-list .dx-list-search {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Har fabric group alag dikhe */
+::ng-deep .pos-list .dx-list-group {
+  padding: 6px 0 10px;
+  border-bottom: 1px solid var(--border);
+}
+::ng-deep .pos-list .dx-list-group:last-child { border-bottom: 0; }
+
+/* Fabric name: upar neeche gap */
+::ng-deep .pos-list .dx-list-group-header {
+  padding: 14px 16px 10px;
+  border: 0;
+}
+.fabric-title {
+  font-weight: 700;
+  font-size: 15px;
+  padding: 0;
+  color: var(--text);
+}
+
+/* Colour tiles ke beech gap */
+::ng-deep .pos-list .dx-list-group-body {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 12px;
+  padding: 0 14px 6px;
+}
+
+::ng-deep .pos-list .dx-list-item {
+  border: 1px solid var(--border) !important;
+  border-radius: 12px;
+  transition: border-color .15s, background .15s;
+}
+::ng-deep .pos-list .dx-list-item:hover {
+  border-color: var(--green) !important;
+  background: var(--bg-soft);
+}
+::ng-deep .pos-list .dx-list-item-content { padding: 12px 14px; }
+
+.colour-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.colour-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.colour-info strong { font-size: 14px; font-weight: 600; }
+.colour-info small { color: var(--muted); font-size: 12px; }
+
+/* + button */
+::ng-deep .colour-row .dx-button {
+  width: 32px; height: 32px; min-width: 32px;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--green);
+}
+::ng-deep .colour-row .dx-button .dx-icon { color: var(--green); font-size: 16px; }
+
+/* ========= Right: Current Bill ========= */
+.bill-panel {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: sticky;      /* scroll par bill dikhta rahe, nahi chahiye to ye 2 lines hata dein */
+  top: 16px;
+}
+.bill-panel h4 { margin: 0; font-size: 20px; font-weight: 700; }
+
+/* Cards: andar ki scroll khatam */
+.bill-items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.item-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  background: #fff;
+}
+
+.item-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+.item-name { font-weight: 700; font-size: 16px; line-height: 1.2; }
+.item-colour { color: var(--lavender); font-size: 12px; margin-top: 2px; }
+
+::ng-deep .item-head .dx-button { min-width: 0; width: 32px; height: 32px; }
+::ng-deep .item-head .dx-button .dx-icon { color: #b4bccb; font-size: 18px; }
+::ng-deep .item-head .dx-button:hover .dx-icon { color: #e5484d; }
+
+.item-fields {
+  display: grid;
+  grid-template-columns: 1fr 110px;
+  gap: 12px;
+  align-items: end;
+}
+
+.field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #3b4452;
+  margin-bottom: 6px;
+}
+
+::ng-deep .item-card .dx-texteditor,
+::ng-deep .bill-panel .dx-texteditor { border-radius: 10px; }
+
+::ng-deep .item-card .dx-texteditor.dx-editor-outlined,
+::ng-deep .item-card .dx-texteditor.dx-editor-underlined,
+::ng-deep .item-card .dx-texteditor.dx-editor-filled {
+  border: 1px solid var(--border);
+  background: #fff;
+}
+::ng-deep .item-card .dx-texteditor::before,
+::ng-deep .item-card .dx-texteditor::after { display: none; }
+::ng-deep .item-card .dx-texteditor-input { height: 40px; padding: 0 12px; font-size: 14px; }
+::ng-deep .item-card .dx-texteditor.dx-state-focused { border-color: var(--green); }
+
+.unit-text {
+  display: flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: #52606d;
+  font-size: 14px;
+}
+
+.line-total {
+  font-weight: 700;
+  font-size: 16px;
+  text-align: right;
+  align-self: center;
+  white-space: nowrap;
+  padding-top: 18px;
+}
+
+.muted { color: var(--muted); font-size: 14px; padding: 8px 2px; }
+
+/* ========= Subtotal / Discount / Total ========= */
+.bill-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+.bill-row strong { font-weight: 700; }
+.bill-row.total {
+  font-size: 18px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+::ng-deep .bill-panel .dx-radiobutton { margin-right: 16px; }
+::ng-deep .bill-panel .dx-radiobutton-checked .dx-radiobutton-icon-dot { background: var(--green); }
+::ng-deep .bill-panel .dx-radiobutton-checked .dx-radiobutton-icon::before { border-color: var(--green); }
+
+::ng-deep .bill-panel > .dx-button {
+  height: 46px;
+  border-radius: 12px;
+  background: var(--green);
+}
+::ng-deep .bill-panel > .dx-button .dx-button-text {
+  color: var(--lime);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+
+@media (max-width: 1100px) {
+  .pos-layout { grid-template-columns: 1fr; }
+  .bill-panel { position: static; }
+}

@@ -1,0 +1,158 @@
+<div class="container">
+<div class="page-header">
+     <h3>Payments Details</h3>
+       <p>{{ filteredData().length }} total entries</p>
+
+       <div class="summary-row">
+  <div class="sum-card">
+    <span class="sum-label">Party outstanding</span>
+    <h2>PKR {{ partyTotal() | number }}</h2>
+    <small>{{ parties().length }} parties</small>
+  </div>
+
+  <div class="sum-card">
+    <span class="sum-label">Supplier outstanding</span>
+    <h2>PKR {{ supplierTotal() | number }}</h2>
+    <small>{{ suppliers().length }} suppliers</small>
+  </div>
+
+<div class="sum-card">
+  <div class="card-top">
+    <span class="sum-label">Net Cash</span>
+    <div class="range-btns">
+      @for (r of rangeOptions; track r.days) {
+        <button [class.active]="rangeDays() === r.days" (click)="rangeDays.set(r.days)">
+          {{ r.text }}
+        </button>
+      }
+    </div>
+  </div>
+  <h2>PKR {{ cashTotal() | number }}</h2>
+  <small>Cash bills total</small>
+</div>
+
+</div>
+
+<dx-data-grid
+[dataSource]="filteredData()"
+keyExpr="id"
+[allowColumnReordering]="true"
+[showRowLines]="true"
+[showBorders]="true"
+[columnAutoWidth]="true"
+[allowColumnResizing]="true"
+(onRowInserting)="onRowInserting($event)"
+>
+
+<dxo-editing mode="popup" [allowAdding]="true">
+  <dxo-popup title="Record payment" [showTitle]="true" [width]="460"></dxo-popup>
+  <dxo-form [colCount]="1" [onFieldDataChanged]="onField">
+  <dxi-item dataField="payType" label-text="Payment type" editorType="dxRadioGroup"
+    [editorOptions]="{ items: [{id:'party',text:'Received from party'},{id:'supplier',text:'Paid to supplier'}], valueExpr:'id', displayExpr:'text', layout:'horizontal' }">
+  </dxi-item>
+  <dxi-item dataField="partyId"></dxi-item>
+  <dxi-item dataField="supplierId" [visible]="false"></dxi-item>
+    <dxi-item dataField="amount"></dxi-item>
+    <dxi-item dataField="paymentDate"></dxi-item>
+    <dxi-item dataField="method"></dxi-item>
+    <dxi-item dataField="reference"></dxi-item>
+    <dxi-item dataField="proofImage" template="proofTemplate"></dxi-item>
+    <dxi-item dataField="note" editorType="dxTextArea"></dxi-item>
+  </dxo-form>
+</dxo-editing>
+
+
+<dxo-paging [pageSize]="10"></dxo-paging>
+<dxo-pager
+  [visible]="true"
+  [showPageSizeSelector]="true"
+  [allowedPageSizes]="[5, 10, 20, 50]"
+  [showInfo]="true"
+  [showNavigationButtons]="true">
+</dxo-pager>
+
+  <dxo-search-panel 
+    [visible]="true" 
+    [width]="250" 
+    placeholder="Search  Payment...">
+  </dxo-search-panel>
+
+<dxo-toolbar>
+     <dxi-item 
+      name="addRowButton" 
+      location="after" 
+      showText="always"
+      [options]="{ text: 'Add Payment', icon: 'add' }"
+    ></dxi-item>
+ 
+  <dxi-item location="after" template="filterTemplate"></dxi-item>
+   <dxi-item name="searchPanel" location="after"></dxi-item>
+  
+</dxo-toolbar>
+
+<dxi-column dataField="name" caption="COUNTERPARTY" cellTemplate="nameTemplate"></dxi-column>
+    <dxi-column dataField="paymentDate" caption="DATE" dataType="date" format="dd-MM-yyyy"></dxi-column>
+    <dxi-column dataField="partyId" caption="Party" [visible]="false">
+  <dxo-lookup [dataSource]="parties()" valueExpr="id" displayExpr="name"></dxo-lookup>
+</dxi-column>
+<dxi-column dataField="supplierId" caption="Supplier" [visible]="false">
+  <dxo-lookup [dataSource]="suppliers()" valueExpr="id" displayExpr="name"></dxo-lookup>
+</dxi-column>
+<dxi-column dataField="reference" caption="Reference" [visible]="false"></dxi-column>
+<dxi-column dataField="proofImage" caption="Proof image (optional)" [visible]="false"></dxi-column>
+<dxi-column dataField="method" caption="Method">
+  <dxo-lookup [dataSource]="['Cash','Cheque','Online']"></dxo-lookup>
+</dxi-column>
+    <dxi-column dataField="paymentType" caption="Type"></dxi-column>
+    <dxi-column dataField="note" caption="NOTE"></dxi-column>
+    <dxi-column dataField="amount" caption="AMOUNT" cellTemplate="amountTemplate"></dxi-column>
+    <dxi-column caption="ACTION" [width]="110" [allowSorting]="false" cellTemplate="actionTemplate"></dxi-column>
+
+  <div *dxTemplate="let cell of 'nameTemplate'" class="name-cell" >
+    @if(cell.data.partyId != null){
+       <span class="icon-box in">↓</span>
+      } @else {
+        <span class="icon-box out">↑</span>
+      }
+
+    <div>
+  <div class="p-name">{{cell.data.name}}</div>
+  <div class="p-ref">
+    {{ cell.data.reference }}
+    @if (cell.data.proofImage) {
+      <a class="proof-link" [href]="uploadsUrl + cell.data.proofImage" target="_blank" rel="noopener">View</a>
+    }
+  </div>
+</div>
+  </div>
+
+      <div *dxTemplate="let cell of 'amountTemplate'">
+      @if (cell.data.partyId != null) {
+        <span class="amt in">+ PKR {{ cell.data.amount | number }}</span>
+      } @else {
+        <span class="amt out">− PKR {{ cell.data.amount | number }}</span>
+      }
+    </div>
+
+    <div *dxTemplate="let cell of 'actionTemplate'">
+      <button class="rev-btn" (click)="reversepay(cell.data.id)"> ↩</button>
+    </div>
+
+    <div *dxTemplate="let data of 'filterTemplate'">
+  <dx-select-box
+    [items]="filterOptions"
+    displayExpr="text"
+    valueExpr="id"
+    [value]="filterType()"
+    (valueChange)="filterType.set($event)"
+    [width]="130">
+  </dx-select-box>
+</div>
+
+<div *dxTemplate="let d of 'proofTemplate'">
+  <input type="file" accept=".jpg,.jpeg,.png,.webp" (change)="onProofPick($event)" />
+</div>
+
+  </dx-data-grid>
+
+</div>

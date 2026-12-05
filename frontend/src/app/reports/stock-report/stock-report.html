@@ -1,0 +1,107 @@
+<div class="container report-page">
+  <div class="page-header">
+    <h3>Stock Report</h3>
+    <p>Current stock of every fabric and colour</p>
+  </div>
+
+  <div class="filter-bar">
+    <dx-select-box [dataSource]="suppliers()" valueExpr="id" displayExpr="name"
+      placeholder="All suppliers" [showClearButton]="true" [width]="220"
+      (onValueChanged)="supplierId.set($event.value)"></dx-select-box>
+
+    <dx-date-box placeholder="From date" type="date" displayFormat="dd MMM yyyy"
+      dateSerializationFormat="yyyy-MM-dd" [showClearButton]="true"
+      (onValueChanged)="fromDate.set($event.value)"></dx-date-box>
+
+    <dx-date-box placeholder="To date" type="date" displayFormat="dd MMM yyyy"
+      dateSerializationFormat="yyyy-MM-dd" [showClearButton]="true"
+      (onValueChanged)="toDate.set($event.value)"></dx-date-box>
+
+    <dx-button text="Show" type="default" (onClick)="load()"></dx-button>
+  </div>
+
+  <div class="cards">
+    @for (c of cards(); track c.label) {
+      <div class="card">
+        <span>{{ c.label }}</span>
+        <h2>{{ c.value | number }}</h2>
+      </div>
+    }
+  </div>
+
+  <div class="charts">
+    <div class="card">
+      <h4>Most stock in hand</h4>
+      <p class="card-sub">Top 5 fabrics by remaining quantity</p>
+
+      @let top = byFabric()[0]?.qty || 1;
+      <ul class="rank">
+        @for (f of byFabric(); track f.fabric) {
+          <li>
+            <div class="rank-row">
+              <span class="rank-no">{{ $index + 1 | number:'2.0-0' }}</span>
+              <span class="rank-name">{{ f.fabric }}</span>
+              <span class="rank-amt">{{ f.qty | number }}</span>
+            </div>
+            <div class="bar"><i [style.width.%]="f.qty / top * 100"></i></div>
+          </li>
+        }
+      </ul>
+    </div>
+
+    <div class="card">
+      <h4>Stock status</h4>
+      <p class="card-sub">Available, low and out of stock</p>
+
+      @let s = data().summary;
+      @let total = s.totalItems || 0;
+      @let availP = total ? (total - s.outOfStock - s.lowStock) / total * 100 : 0;
+      @let lowP = total ? s.lowStock / total * 100 : 0;
+
+      <div class="donut-wrap">
+        <div class="donut" [style.--cash]="availP + '%'" [style.--upto]="(availP + lowP) + '%'">
+          <div class="donut-hole">
+            <strong>{{ total }}</strong>
+            <span>total items</span>
+          </div>
+        </div>
+
+        <ul class="legend">
+          <li>
+            <div class="legend-label"><i class="dot dot-dark"></i>Available</div>
+            <div class="legend-value">{{ availP | number:'1.0-0' }}%</div>
+          </li>
+          <li>
+            <div class="legend-label"><i class="dot dot-lime"></i>Low stock</div>
+            <div class="legend-value">{{ lowP | number:'1.0-0' }}%</div>
+          </li>
+          <li>
+            <div class="legend-label"><i class="dot dot-red"></i>Out of stock</div>
+            <div class="legend-value">{{ (total ? 100 - availP - lowP : 0) | number:'1.0-0' }}%</div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card grid-card">
+    <dx-data-grid [dataSource]="data().items" keyExpr="id" [showBorders]="true"
+      [columnAutoWidth]="true" (onExporting)="onExporting($event)" (onRowPrepared)="onRowPrepared($event)">
+
+      <dxo-data-grid-export [enabled]="true" [formats]="['xlsx', 'pdf']"></dxo-data-grid-export>
+      <dxo-search-panel [visible]="true" [width]="250" placeholder="Search ..."></dxo-search-panel>
+      <dxo-paging [pageSize]="10"></dxo-paging>
+      <dxo-pager [visible]="true" [showPageSizeSelector]="true" [allowedPageSizes]="[10, 20, 50]" [showInfo]="true"></dxo-pager>
+
+      <dxi-column dataField="fabricName" caption="Fabric"></dxi-column>
+      <dxi-column dataField="category" caption="Category"></dxi-column>
+      <dxi-column dataField="colour" caption="Colour"></dxi-column>
+      <dxi-column dataField="supplierName" caption="Supplier"></dxi-column>
+      <dxi-column dataField="unit" caption="Unit"></dxi-column>
+      <dxi-column dataField="purchaseDate" caption="Purchased On" dataType="date" format="dd MMM yyyy"></dxi-column>
+      <dxi-column dataField="purchased" caption="Aaya" dataType="number" format="#,##0.##"></dxi-column>
+      <dxi-column dataField="sold" caption="Bika" dataType="number" format="#,##0.##"></dxi-column>
+      <dxi-column dataField="current" caption="Bacha" dataType="number" format="#,##0.##"></dxi-column>
+    </dx-data-grid>
+  </div>
+</div>

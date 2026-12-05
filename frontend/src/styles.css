@@ -1,0 +1,227 @@
+/* =========================================================
+   WeaveStock global styles  ->  src/styles.css
+   Theme (dx.fluent.blue.light.css) ke BAAD load hota hai,
+   isliye yeh uske upar override karta hai.
+   ========================================================= */
+
+   html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;   /* browser window ki scrolling band */
+}
+
+app-root {
+  display: block;
+  height: 100%;
+}
+
+:root {
+  --ws-green: #112b24;
+  --ws-green-soft: #1d4a3d;
+  --ws-lime: #d9f24a;
+  --ws-lime-tint: #f6fbdc;
+  --ws-bg: #f4f6f4;
+  --ws-border: #e3e9e6;
+  --ws-header-bg: #eef3ef;
+  --ws-text: #1f2d28;
+  --ws-muted: #6b7f77;
+}
+
+/* ---------- 1. Font (poori website + DevExtreme widgets) ---------- */
+body {
+  font-family: 'Manrope', sans-serif;
+  background: var(--ws-bg);
+  color: var(--ws-text);
+}
+
+.dx-widget,
+.dx-widget input,
+.dx-widget textarea,
+.dx-widget button,
+.dx-button-text,
+.dx-texteditor-input,
+.dx-datagrid,
+.dx-datagrid-headers,
+.dx-datagrid-rowsview,
+.dx-pager,
+.dx-popup-content,
+.dx-list-item-content,
+.dx-overlay-content {
+  font-family: 'Manrope', sans-serif !important;
+}
+
+/* ---------- 2. Grid ko card jaisa look ---------- */
+.dx-datagrid {
+  background: #fff;
+  border: 1px solid var(--ws-border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(17, 43, 36, 0.04), 0 4px 16px rgba(17, 43, 36, 0.04);
+}
+
+.dx-datagrid .dx-datagrid-headers,
+.dx-datagrid .dx-datagrid-rowsview,
+.dx-datagrid .dx-datagrid-total-footer {
+  border-color: var(--ws-border);
+}
+
+/* ---------- 3. Header row ---------- */
+.dx-datagrid-headers .dx-header-row > td,
+.dx-datagrid-headers .dx-header-row > td > .dx-datagrid-text-content {
+  background: var(--ws-header-bg);
+  color: var(--ws-green);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+/* ---------- 4. Data rows ---------- */
+.dx-datagrid-rowsview .dx-row > td {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ws-text);
+  border-color: var(--ws-border);
+}
+
+.dx-datagrid-rowsview .dx-data-row.dx-state-hover:not(.dx-selection) > td,
+.dx-datagrid-rowsview .dx-row.dx-state-hover:not(.dx-selection):not(.dx-master-detail-row) > td {
+  background-color: var(--ws-lime-tint) !important;
+}
+
+/* Expand/collapse arrow (> aur v) */
+.dx-datagrid .dx-datagrid-group-closed,
+.dx-datagrid .dx-datagrid-group-opened {
+  color: var(--ws-green) !important;
+}
+
+/* Expanded (master-detail) area */
+.dx-datagrid-rowsview .dx-master-detail-row > .dx-master-detail-cell {
+  background: #fafcf8;
+}
+
+.dx-datagrid-rowsview .dx-master-detail-cell .dx-datagrid {
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+/* ---------- 5. Blue focus box hatao / halka karo ---------- */
+.dx-datagrid .dx-row > td.dx-focused,
+.dx-datagrid .dx-row > td:focus,
+.dx-datagrid .dx-header-row > td:focus {
+  outline: none !important;
+}
+
+.dx-datagrid .dx-datagrid-focus-overlay,
+.dx-datagrid .dx-row-focused > td {
+  border-color: #cfe36a !important;
+}
+
+/* ---------- 6. Edit icon (blue -> brand green) ---------- */
+.dx-datagrid .dx-link.dx-icon-edit,
+.dx-datagrid .dx-link .dx-icon-edit {
+  color: var(--ws-green-soft) !important;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.dx-datagrid .dx-link.dx-icon-edit:hover {
+  color: var(--ws-green) !important;
+  transform: scale(1.1);
+}
+
+/* ---------- 7. Pagination (blue -> dark green) ---------- */
+.dx-pager {
+  color: var(--ws-muted);
+  font-size: 13px;
+}
+
+.dx-pager .dx-page.dx-selection,
+.dx-pager .dx-page-size.dx-selection {
+  background-color: var(--ws-green) !important;
+  color: #fff !important;
+  border-color: var(--ws-green) !important;
+}
+
+.dx-pager .dx-page:not(.dx-selection):hover,
+.dx-pager .dx-page-size:not(.dx-selection):hover {
+  background-color: var(--ws-lime-tint);
+}
+
+.dx-pager .dx-navigate-button {
+  color: var(--ws-green);
+}
+
+/* ---------- 8. Search box / text editors ---------- */
+.dx-texteditor {
+  border-radius: 12px;
+}
+
+.dx-texteditor-input {
+  font-size: 14px;
+}
+
+.dx-texteditor.dx-state-focused {
+  border-color: var(--ws-green) !important;
+}
+
+/* ---------- 9. Optional: lime button (HTML me class="ws-btn-lime" lagao to chalega) ---------- */
+.ws-btn-lime,
+.ws-btn-lime.dx-button {
+  background: var(--ws-lime) !important;
+  color: var(--ws-green) !important;
+  border-radius: 12px !important;
+  font-weight: 700;
+  border: 0 !important;
+}
+.ws-btn-lime .dx-button-text,
+.ws-btn-lime .dx-icon {
+  color: var(--ws-green) !important;
+}
+
+@page { size: A4; margin: 10mm; }
+
+.print-area { display: none; }
+
+@media print {
+  body * { visibility: hidden; }
+
+  .print-area, .print-area * { visibility: visible; }
+
+  .print-area {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    color: #000;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+  }
+
+  .p-center { text-align: center; margin: 2px 0; }
+  .print-area p { margin: 3px 0; }
+
+  .p-table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+  .p-table th, .p-table td { border-bottom: 1px solid #000; padding: 5px 3px; text-align: left; }
+
+  .p-sum { display: flex; justify-content: space-between; margin: 3px 0; }
+  .p-bold { font-weight: 700; }
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+/* DevExtreme charts ka text (SVG) aur tooltip */
+.dx-chart,
+.dx-pie-chart,
+.dx-chart text,
+.dx-pie-chart text,
+.dx-tooltip-wrapper,
+.dx-tooltip-wrapper * {
+  font-family: 'Manrope', sans-serif !important;
+}
+
+

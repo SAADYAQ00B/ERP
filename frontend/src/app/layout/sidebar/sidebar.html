@@ -1,0 +1,89 @@
+<!-- Toggle button: sidebar ke kinare par -->
+<button class="sb-toggle" (click)="toggle()" aria-label="Toggle sidebar">
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+       stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15 6l-6 6 6 6" />
+  </svg>
+</button>
+
+<aside class="sidebar">
+
+  <!-- Brand -->
+  <div class="brand">
+    <div class="brand-logo">
+      <svg viewBox="0 0 24 24" class="icon"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+    </div>
+    <div class="brand-text">
+      <div class="brand-name">Brother's Fabric</div>
+      <div class="brand-sub">FABRIC MANAGER</div>
+    </div>
+  </div>
+
+  <div class="section-label">WORKSPACE</div>
+
+  <!-- Menu -->
+  <nav class="menu">
+
+    <a href="#" class="menu-item" [attr.title]="collapsed() ? 'Dashboard' : null">
+      <svg viewBox="0 0 24 24" class="icon"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+      <span class="menu-label">Dashboard</span>
+      <svg viewBox="0 0 24 24" class="icon chevron"><path d="m9 18 6-6-6-6"/></svg>
+    </a>
+
+    <a routerLink="/supplier" routerLinkActive="active" class="menu-item" [attr.title]="collapsed() ? 'Suppliers' : null">
+      <svg viewBox="0 0 24 24" class="icon"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+      <span class="menu-label">Suppliers</span>
+      <svg viewBox="0 0 24 24" class="icon chevron"><path d="m9 18 6-6-6-6"/></svg>
+    </a>
+
+     <a routerLink="/parties" routerLinkActive="active" class="menu-item" [attr.title]="collapsed() ? 'Parties' : null">
+      <svg viewBox="0 0 24 24" class="icon"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span class="menu-label">Parties</span>
+      <svg viewBox="0 0 24 24" class="icon chevron"><path d="m9 18 6-6-6-6"/></svg>
+    </a>
+
+    <a routerLink="/fabric" routerLinkActive="active" class="menu-item" [attr.title]="collapsed() ? 'Stock' : null">
+      <svg viewBox="0 0 24 24" class="icon"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+      <span class="menu-label">Stock</span>
+      <svg viewBox="0 0 24 24" class="icon chevron"><path d="m9 18 6-6-6-6"/></svg>
+    </a>
+
+   
+
+    <a routerLink="/pos" routerLinkActive="active" class="menu-item" [attr.title]="collapsed() ? 'Billing POS' : null">
+      <svg viewBox="0 0 24 24" class="icon"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+      <span class="menu-label">Billing POS</span>
+      <svg viewBox="0 0 24 24" class="icon chevron"><path d="m9 18 6-6-6-6"/></svg>
+    </a>
+
+<a routerLink="/billrecord" routerLinkActive="active" class="menu-item" [attr.title]="collapsed() ? 'Billing Records' : null">
+  <svg viewBox="0 0 24 24" class="icon"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></svg>
+  <span class="menu-label">Billing Records</span>
+  <svg viewBox="0 0 24 24" class="icon chevron"><path d="m9 18 6-6-6-6"/></svg>
+</a>
+
+<a routerLink="/payment" routerLinkActive="active" class="menu-item" [attr.title]="collapsed() ? 'Payments' : null">
+  <svg viewBox="0 0 24 24" class="icon"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+  <span class="menu-label">Payments</span>
+  <svg viewBox="0 0 24 24" class="icon chevron"><path d="m9 18 6-6-6-6"/></svg>
+</a>
+
+
+  <div class="menu-item menu-parent" (click)="toggleReports()" [attr.title]="collapsed() ? 'Reports' : null">
+  <svg viewBox="0 0 24 24" class="icon"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/><line x1="3" x2="21" y1="21" y2="21"/></svg>
+  <span class="menu-label">Reports</span>
+  <svg viewBox="0 0 24 24" class="icon arrow" [class.open]="reportsOpen()"><path d="m6 9 6 6 6-6"/></svg>
+</div>
+
+@if (reportsOpen()) {
+  <div class="submenu">
+    <a routerLink="/reports/suppliers" routerLinkActive="active" class="submenu-item">Suppliers</a>
+    <a routerLink="/reports/parties" routerLinkActive="active" class="submenu-item">Parties</a>
+    <a routerLink="/reports/sales" routerLinkActive="active" class="submenu-item">Sales</a>
+    <a routerLink="/reports/stock" routerLinkActive="active" class="submenu-item">Stock</a>
+  </div>
+}
+
+  </nav>
+
+</aside>

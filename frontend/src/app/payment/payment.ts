@@ -1,0 +1,179 @@
+import { Component, OnInit, signal, computed } from '@angular/core';
+import { Payservice } from '../payservice';
+import { firstValueFrom } from 'rxjs';
+import { DecimalPipe } from '@angular/common';
+import { DxDataGridModule, DxSelectBoxModule } from 'devextreme-angular';
+import { Supplierservice } from '../supplierservice';
+import { Partyservice } from '../partyservice';
+import { Posservice } from '../posservice';
+import { environment } from '../environment';
+@Component({
+  selector: 'app-payment',
+  imports: [ DxDataGridModule,DxSelectBoxModule, DecimalPipe],
+  templateUrl: './payment.html',
+  styleUrl: './payment.css',
+})
+export class Payment implements OnInit{
+
+   ngOnInit(){
+    this.getallpay();
+    this.getsuppliers();
+     this.getparty();
+     this.getcashsales();
+  }
+
+  constructor(private pay:Payservice,
+     private supp:Supplierservice,
+     private party: Partyservice,
+    private pos: Posservice){}
+
+   gridData= signal<any>([]);
+   parties = signal<any[]>([]);
+     suppliers = signal<any[]>([]);
+   filterType = signal<string>('all');
+    sales = signal<any[]>([]);
+    rangeDays = signal<number>(30);
+
+
+filterOptions = [
+  { id: 'all', text: 'All' },
+  { id: 'received', text: 'Received' },
+  { id: 'paid', text: 'Paid' },
+];
+
+rangeOptions =[
+  { days: 1, text: '1D' },
+  {days: 10 , text: '10D'},
+  {days: 30 , text: '30D'},
+  {days: 365 , text: '1Y'}
+];
+
+
+   partyTotal = computed(() =>
+  this.parties().reduce((sum, p) => sum + (p.openingBalance ?? 0), 0)
+);
+
+supplierTotal = computed(() =>
+  this.suppliers().reduce((sum, s) => sum + (s.openingBalance ?? 0), 0)
+);
+
+cashTotal = computed(()=>{
+
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - this.rangeDays());
+  cutoff.setHours(0,0,0,0);
+
+  return this.sales()
+  .filter(s=> s.paymentType?.toLowerCase() === 'cash')
+  .filter(s => new Date(s.date)>= cutoff)
+  .reduce((sum, s)=> sum + (s.paidAmount ?? 0), 0);
+
+
+});
+
+
+
+filteredData = computed(() => {
+  const type = this.filterType();
+  const data: any[] = this.gridData();
+
+  if (type === 'received') return data.filter(x => x.partyId != null);
+  if (type === 'paid') return data.filter(x => x.supplierId != null);
+  return data;
+});
+
+ proofFile: File | null = null;
+
+onProofPick(ev: any) {
+  const f: File | undefined = ev.target.files?.[0];
+  if (f && f.size > 5 * 1024 * 1024) {
+    alert('File 5 MB se chhoti honi chahiye');
+    ev.target.value = '';
+    this.proofFile = null;
+    return;
+  }
+  this.proofFile = f ?? null;
+}
+uploadsUrl = environment.apiUrl.replace('/api', '') + '/uploads/';
+
+async getparty(){
+    try{
+    const res:any = await firstValueFrom(this.party.getparty());
+    this.parties.set([...res]);
+  } catch(error:any){
+    alert(error?.error?.message || 'Could Not Load Parties');
+  }
+}
+
+  async getsuppliers(){
+    try{
+    const res:any = await firstValueFrom(this.supp.getsupp());
+    this.suppliers.set([...res]);
+  } catch(error:any){
+    alert(error?.error?.message || 'Could Not Load Suppliers');
+  }
+}
+  
+  async getallpay(){
+    try {
+      const res: any = await firstValueFrom(this.pay.getpay());
+    this.gridData.set([...res]);
+    } catch (error: any) {
+      alert(error?.error?.message || 'Something Went Wrong');
+    }
+  } 
+
+  async reversepay(id: number){
+    if(!confirm('Do you want to reverse this payment? The balance will be refunded, and the entry will be deleted.')){
+      return;
+    }
+    try {
+      await firstValueFrom(this.pay.reversepayment(id));
+      await this.getallpay();
+    } catch (error: any) {
+      alert(error?.error?.message || 'Something Went Wrong');
+    }
+  }
+
+  onRowInserting(e: any){
+    const grid = e.component;
+
+    e.cancel = (async () => {
+      try {
+        if (this.proofFile) {
+        const up: any = await firstValueFrom(this.pay.uploadproof(this.proofFile));
+        e.data.proofImage = up.fileName;
+      }
+        await firstValueFrom(this.pay.postpay(e.data));
+        await this.getallpay();
+        this.proofFile = null;
+       return false; 
+      } catch (error: any) {
+        alert(error?.error?.message || 'Failed To Add Payment');
+      }
+      return true;
+    })();
+  }
+
+
+onField(e: any) {
+  if (e.dataField !== 'payType') return;
+  const isParty = e.value === 'party';
+  e.component.itemOption('partyId', 'visible', isParty);
+  e.component.itemOption('supplierId', 'visible', !isParty);
+  e.component.updateData(isParty ? 'supplierId' : 'partyId', null);
+}
+
+
+async getcashsales(){
+  try {
+    const res: any= await firstValueFrom(this.pos.getsales());
+  this.sales.set([...res]); 
+  } catch (error: any) {
+    alert(error?.error?.message || 'Could Not Load Bills');
+  }
+  
+} 
+
+
+}

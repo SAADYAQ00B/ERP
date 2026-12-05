@@ -1,0 +1,63 @@
+<div class="container">
+<div class="page-header">
+     <h3>Unit of Measurement (UOM)</h3>
+    <p>Manage your inventory system units here</p>
+</div>
+
+
+<dx-data-grid 
+[dataSource]="gridData()"
+[allowColumnReordering]="true"
+[showBorders]="true"
+[columnAutoWidth]="true"
+(onRowRemoving)="onGridDelete($event)"
+(onRowInserting)="OnGridAdding($event)"
+>
+<dxo-editing
+  mode="popup"
+    [allowDeleting]="true"
+    [allowAdding]="true"
+>
+<dxo-popup
+title="UM Configuration"
+[showTitle]="true"
+[width]="600"
+[height]="250"
+>
+    
+</dxo-popup>
+     <dxo-texts 
+            confirmDeleteMessage="Are you sure you want to delete this UOM?">
+        </dxo-texts>
+</dxo-editing>
+
+<dxo-search-panel 
+    [visible]="true" 
+    [width]="250" 
+    placeholder="Search ...">
+  </dxo-search-panel>
+ <dxo-toolbar>
+ 
+    <dxi-item 
+      name="addRowButton" 
+      location="after" 
+      showText="always"
+      [options]="{ text: 'Add UOM', icon: 'add' }"
+    ></dxi-item>
+    
+    <dxi-item name="exportButton" location="after"></dxi-item>
+    <dxi-item name="searchPanel" location="after"></dxi-item>
+  </dxo-toolbar>
+
+
+   <dxi-column dataField="um" caption="UOM">
+    <dxi-validation-rule type="required" message="UM is required"></dxi-validation-rule>
+   </dxi-column>
+    <dxi-column dataField="name" caption="Name">
+        <dxi-validation-rule type="required" message="UM Name is required"></dxi-validation-rule>
+    </dxi-column>
+    <!-- <dxi-column caption="Action"></dxi-column> -->
+
+</dx-data-grid>
+
+</div>

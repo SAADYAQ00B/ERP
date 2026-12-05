@@ -1,0 +1,106 @@
+<div class="container">
+  <div class="page-header">
+    <h3>Sales Report</h3>
+    <p>Performance and financial insights for your store</p>
+  </div>
+
+  <div class="filter-bar">
+    <dx-date-box placeholder="From date" type="date" displayFormat="dd MMM yyyy"
+      dateSerializationFormat="yyyy-MM-dd" [showClearButton]="true"
+      (onValueChanged)="fromDate.set($event.value)"></dx-date-box>
+
+    <dx-date-box placeholder="To date" type="date" displayFormat="dd MMM yyyy"
+      dateSerializationFormat="yyyy-MM-dd" [showClearButton]="true"
+      (onValueChanged)="toDate.set($event.value)"></dx-date-box>
+
+    <dx-button text="Show" type="default" (onClick)="loadsales()"></dx-button>
+  </div>
+
+<div class="cards">
+  @for (c of cards(); track c.label) {
+    <div class="card">
+      <span>{{ c.label }}</span>
+      <h2>{{ c.prefix }}{{ c.value | number }}</h2>
+
+      <!-- NAYA: sirf Cash aur Credit card me -->
+      @if ($index === 1 || $index === 2) {
+        <small>{{ c.value / (data().summary.cashReceived + data().summary.creditSales) * 100 | number:'1.0-0' }}% of total sales</small>
+      }
+    </div>
+  }
+</div>
+
+  <div class="charts">
+
+  <div class="card">
+  <h4>Top selling fabrics</h4>
+  <p class="card-sub">By sales volume</p>
+
+  <ul class="rank">
+    @for (f of data().topFabrics; track $index) {
+      <li>
+        <div class="rank-row">
+          <span class="rank-no">{{ $index + 1 | number:'2.0-0' }}</span>
+          <span class="rank-name">{{ f.fabricName }}</span>
+          <span class="rank-amt">Rs. {{ f.amount | number }}</span>
+        </div>
+        <div class="bar">
+          <i [style.width.%]="f.amount / data().topFabrics[0].amount * 100"></i>
+        </div>
+      </li>
+    }
+  </ul>
+</div>
+
+<div class="card">
+  <h4>Payment split</h4>
+  <p class="card-sub">Cash versus credit sales</p>
+ 
+  @let total = data().summary.cashReceived + data().summary.creditSales;
+  @let cashP = total ? data().summary.cashReceived / total * 100 : 0;
+ 
+  <div class="donut-wrap">
+    <div class="donut" [style.--cash]="cashP + '%'">
+      <div class="donut-hole">
+        <strong>{{ data().summary.totalBills }}</strong>
+        <span>total bills</span>
+      </div>
+    </div>
+ 
+    <ul class="legend">
+      <li>
+        <div class="legend-label"><i class="dot dot-dark"></i>Cash received</div>
+        <div class="legend-value">{{ cashP | number:'1.0-0' }}%</div>
+      </li>
+      <li>
+        <div class="legend-label"><i class="dot dot-lime"></i>Credit baqi</div>
+        <div class="legend-value">{{ (total ? 100 - cashP : 0) | number:'1.0-0' }}%</div>
+      </li>
+    </ul>
+  </div>
+</div>
+ 
+</div>
+
+<div class="card grid-card">
+  <dx-data-grid [dataSource]="data().bills" keyExpr="id" [showBorders]="true"
+    [columnAutoWidth]="true" (onExporting)="onExporting($event)">
+
+    <dxo-data-grid-export [enabled]="true" [formats]="['xlsx', 'pdf']"></dxo-data-grid-export>
+    <dxo-search-panel [visible]="true" [width]="250" placeholder="Search ..."></dxo-search-panel>
+    <dxo-paging [pageSize]="10"></dxo-paging>
+    <dxo-pager [visible]="true" [showPageSizeSelector]="true" [allowedPageSizes]="[10, 20, 50]" [showInfo]="true"></dxo-pager>
+
+    <dxi-column dataField="billNo" caption="Bill No"></dxi-column>
+    <dxi-column dataField="date" caption="Date" dataType="date" format="dd MMM yyyy"></dxi-column>
+    <dxi-column dataField="customerName" caption="Customer"></dxi-column>
+    <dxi-column dataField="paymentType" caption="Type"></dxi-column>
+    <dxi-column dataField="subTotal" caption="Sub Total" dataType="number" format="#,##0"></dxi-column>
+    <dxi-column dataField="discount" caption="Discount" dataType="number" format="#,##0"></dxi-column>
+    <dxi-column dataField="totalAmount" caption="Total" dataType="number" format="#,##0"></dxi-column>
+    <dxi-column dataField="paidAmount" caption="Paid" dataType="number" format="#,##0"></dxi-column>
+    <dxi-column dataField="balance" caption="Remaining" dataType="number" format="#,##0"></dxi-column>
+  </dx-data-grid>
+</div>
+
+</div>

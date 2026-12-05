@@ -1,0 +1,80 @@
+<div class="container">
+<div class="page-header">
+     <h3>Parties Details</h3>
+    <p>Manage your Parties Details and Add here</p>
+</div>
+
+
+<dx-data-grid
+[dataSource]="gridData()"
+keyExpr="id"
+[allowColumnReordering]="true"
+[showBorders]="true"
+[columnAutoWidth]="true"
+(onRowInserting)="onGridAdding($event)"
+(onRowUpdating)="onGridEditing($event)"
+(onEditorPreparing)="onEditorPreparing($event)"
+(onExporting)="onExporting($event)"
+>
+   <dxo-data-grid-export
+        [enabled]="true"
+        [formats]="['xlsx', 'pdf']"
+    ></dxo-data-grid-export>
+
+<dxo-editing
+mode="popup"
+[allowAdding]="true"
+[allowUpdating]="true"
+
+>
+
+
+
+   <dxo-popup
+   title="Parties Configuration"
+   [showTitle]="true"
+   [width]="700"
+   [height]="300"
+   >
+</dxo-popup> 
+</dxo-editing>
+
+<dxo-paging [pageSize]="10"></dxo-paging>
+<dxo-pager
+  [visible]="true"
+  [showPageSizeSelector]="true"
+  [allowedPageSizes]="[5, 10, 20, 50]"
+  [showInfo]="true"
+  [showNavigationButtons]="true">
+</dxo-pager>
+
+<dxo-search-panel 
+    [visible]="true" 
+    [width]="250" 
+    placeholder="Search ...">
+  </dxo-search-panel>
+ <dxo-toolbar>
+ 
+    <dxi-item 
+      name="addRowButton" 
+      location="after" 
+      showText="always"
+      [options]="{ text: 'Add Party', icon: 'add' }"
+    ></dxi-item>
+    
+    <dxi-item name="exportButton" location="after"></dxi-item>
+    <dxi-item name="searchPanel" location="after"></dxi-item>
+  </dxo-toolbar>
+
+<dxi-column dataField="name" caption="Name">
+    <dxi-validation-rule type="required" message="Name is Required"></dxi-validation-rule>
+</dxi-column>
+<dxi-column dataField="address" caption="Address"></dxi-column>
+<dxi-column dataField="phone" caption="Phone">
+    <dxi-validation-rule type="required" message="PhoneNumber is Required"></dxi-validation-rule>
+</dxi-column>
+<dxi-column dataField="openingBalance" caption="Balance" dataType="number">
+<dxi-validation-rule type="range" [min]="0" message="Balance cannot be negative"></dxi-validation-rule>
+</dxi-column>
+
+</dx-data-grid>
