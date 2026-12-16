@@ -1,7 +1,14 @@
 <div class="container">
 <div class="page-header">
-     <h3>Fabric Stock Details</h3>
+  <div>
+    <h3>Fabric Stock Details</h3>
     <p>Manage your Fabric Stock Details and Add here</p>
+  </div>
+
+  <a routerLink="/um" class="um-link">
+    <svg viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg>
+    Units (UOM)
+  </a>
 </div>
 
 <dx-data-grid
@@ -10,20 +17,20 @@ keyExpr="id"
 [allowColumnReordering]="true"
 [showBorders]="true"
 [columnAutoWidth]="true"
- (onRowInserting)="onRowInserting($event)"
+[columnHidingEnabled]="true"
+[width]="'100%'"
+(onRowInserting)="onRowInserting($event)"
+(onInitNewRow)="onInitNewRow()"
 (onRowUpdating)="onRowEditing($event)"
- [allowColumnResizing]="true"
+[allowColumnResizing]="true"
 columnResizingMode="widget"
-(onExporting)="onExporting($event)"
 (onEditingStart)="onEditingStart($event)"
+(onRowPrepared)="onRowPrepared($event)"
 >
-   <dxo-data-grid-export
-        [enabled]="true"
-        [formats]="['xlsx', 'pdf']"
-    ></dxo-data-grid-export>
+
 
 <dxo-editing mode="popup" [allowAdding]="true"   [allowUpdating]="true">
-  <dxo-popup title="Stock" [showTitle]="true" [width]="800" [height]="640"></dxo-popup>
+ <dxo-popup title="Stock" [showTitle]="true" [width]="'92%'" [maxWidth]="800" [height]="'auto'" [maxHeight]="'90%'"></dxo-popup>
 
 <dxo-form >
   <dxi-item dataField="supplierId"></dxi-item>
@@ -32,9 +39,10 @@ columnResizingMode="widget"
   <dxi-item dataField="category"></dxi-item>
   <dxi-item dataField="totalAmount"></dxi-item>
   <dxi-item dataField="type"></dxi-item>
-  <dxi-item dataField="items" [colSpan]="2" template="coloursEditor">
+  <dxi-item dataField="items" [colSpan]="2">
     <dxo-label [visible]="false"></dxo-label>
   </dxi-item>
+
 </dxo-form>
 </dxo-editing>
 
@@ -45,7 +53,18 @@ columnResizingMode="widget"
   </dxo-search-panel>
  
   <dxo-toolbar>
- 
+
+ <dxi-item location="before">
+  <dx-select-box
+    [items]="statusOptions"
+    [value]="status()"
+    valueExpr="id"
+    displayExpr="text"
+    [width]="150"
+    (onValueChanged)="onStatusChange($event)">
+  </dx-select-box>
+</dxi-item>
+
     <dxi-item 
       name="addRowButton" 
       location="after" 
@@ -53,7 +72,6 @@ columnResizingMode="widget"
       [options]="{ text: 'Add Stock', icon: 'add' }"
     ></dxi-item>
     
-    <dxi-item name="exportButton" location="after"></dxi-item>
     <dxi-item name="searchPanel" location="after"></dxi-item>
   </dxo-toolbar>
 
@@ -68,33 +86,46 @@ columnResizingMode="widget"
 
 <dxo-master-detail [enabled]="true" template="detail"></dxo-master-detail> 
 
-<dxi-column dataField="supplierId" caption="Vendor" [width]="120">
-  <dxo-lookup [dataSource]="suppliers()" valueExpr="id" displayExpr="name" ></dxo-lookup>
+<dxi-column dataField="supplierId" caption="Vendor" [hidingPriority]="8">
+  <dxo-lookup [dataSource]="suppliers()" valueExpr="id" displayExpr="name"></dxo-lookup>
   <dxi-validation-rule type="required" message="Supplier required"></dxi-validation-rule>
 </dxi-column>
-<dxi-column dataField="fabricName" caption="FabricName">
-     <dxi-validation-rule type="required" message="Fabric Name required"></dxi-validation-rule>
-</dxi-column>
-<dxi-column dataField="category" caption="Category">
-     <dxi-validation-rule type="required" message="Category required"></dxi-validation-rule>
-</dxi-column>
-<dxi-column dataField="uomId" caption="Unit">
-    <dxo-lookup [dataSource]="uoms()" valueExpr="id" displayExpr="um"></dxo-lookup>
-     <dxi-validation-rule type="required" message="UOM required"></dxi-validation-rule>
-</dxi-column>
-<dxi-column dataField="totalAmount" caption="Amount" dataType="number" [width]="100">
-     <dxi-validation-rule type="required" message="Valid Amount Is required"></dxi-validation-rule>
-</dxi-column>
-<dxi-column dataField="type" caption="Type"></dxi-column>
 
-<dxi-column dataField="purcahseDate" caption="PurchaseDate"dataType="date" format="dd MMM yyyy" [width]="120"></dxi-column>
-<dxi-column dataField="totalQuantity" caption="Quantity" dataType="number" [width]="100"></dxi-column>
-<dxi-column dataField="colours" caption="Colours" dataType="number"></dxi-column>
+<dxi-column dataField="fabricName" caption="FabricName" [hidingPriority]="7">
+  <dxi-validation-rule type="required" message="Fabric Name required"></dxi-validation-rule>
+</dxi-column>
 
+<dxi-column dataField="category" caption="Category" [hidingPriority]="2">
+  <dxi-validation-rule type="required" message="Category required"></dxi-validation-rule>
+</dxi-column>
+
+<dxi-column dataField="uomId" caption="Unit" [hidingPriority]="4">
+  <dxo-lookup [dataSource]="uoms()" valueExpr="id" displayExpr="um"></dxo-lookup>
+  <dxi-validation-rule type="required" message="UOM required"></dxi-validation-rule>
+</dxi-column>
+
+<dxi-column dataField="totalAmount" caption="Amount" dataType="number" [hidingPriority]="6" alignment="center">
+  <dxi-validation-rule type="required" message="Valid Amount Is required"></dxi-validation-rule>
+</dxi-column>
+
+<dxi-column dataField="type" caption="Type" [hidingPriority]="3"></dxi-column>
+
+<dxi-column dataField="purcahseDate" caption="PurchaseDate" dataType="date" format="dd MMM yyyy" [hidingPriority]="1" alignment="right"></dxi-column>
+
+<dxi-column dataField="totalQuantity" caption="Purchased" dataType="number" [hidingPriority]="5"></dxi-column>
+<dxi-column caption="Remaining" dataType="number" [calculateCellValue]="remainingOf" [hidingPriority]="9"></dxi-column>
+
+<dxi-column dataField="colours" caption="Colours" dataType="number" [hidingPriority]="0"></dxi-column>
+
+<dxi-column type="buttons" [width]="90">
+  <dxi-button name="edit" [visible]="isActiveRow"></dxi-button>
+ <dxi-button hint="Deactivate" icon="lock" [visible]="canDeactivate" [onClick]="onDeactivate"></dxi-button>
+<dxi-button hint="Activate" icon="unlock" [visible]="isInactiveRow" [onClick]="onActivate"></dxi-button>
+</dxi-column>
 
             <!-- // Popup grid items// -->
 <dxi-column dataField="items" caption="Colour Wise Stock" [visible]="false" editCellTemplate="coloursEditor"></dxi-column>
-
+<dxi-column dataField="touched" [visible]="false" [showInColumnChooser]="false"></dxi-column>
 <div *dxTemplate="let cell of 'coloursEditor'" style="padding-top: 5px;">
 
  <dx-data-grid
@@ -102,8 +133,7 @@ columnResizingMode="widget"
   [showBorders]="true"
   [columnAutoWidth]="true"
   [height]="260"
-  (onInitialized)="onColoursInit($event)"
-
+(onInitialized)="onColoursInit($event)"
 >
     <dxo-editing mode="cell" 
     [allowAdding]="true" 
@@ -122,6 +152,7 @@ columnResizingMode="widget"
     <dxi-column dataField="quantity" caption="Quantity" dataType="number" >
       <dxi-validation-rule type="required" message="Quantity is Required"></dxi-validation-rule>
     </dxi-column>
+
     <dxi-column dataField="size" caption="Size (optional)"></dxi-column>
 
     <dxi-column dataField="purchaseRate" caption="Purchase Rate (optional)" dataType="number"></dxi-column>
@@ -137,24 +168,23 @@ columnResizingMode="widget"
   </dx-data-grid>
 </div>
 
-<div *dxTemplate="let row of 'detail'" style="padding: 5px;">
+<div *dxTemplate="let row of 'detail'" class="detail-wrap">
+  <dx-data-grid
+    [dataSource]="row.data.items"
+    [showBorders]="false"
+    [columnAutoWidth]="true"
+    [width]="'100%'"
+    [rowAlternationEnabled]="true"
+  >
+    <dxi-column dataField="colour" caption="Colour"></dxi-column>
+    <dxi-column dataField="size" caption="Size"></dxi-column>
+    <dxi-column dataField="quantity" caption="Quantity" dataType="number"></dxi-column>
+       <dxi-column dataField="remaining" caption="Remaining" dataType="number"></dxi-column>
+    <dxi-column dataField="purchaseRate" caption="Purchase Rate" dataType="number"></dxi-column>
+    <dxi-column dataField="saleRate" caption="Sale Rate" dataType="number"></dxi-column>
+  </dx-data-grid>
+</div>
 
-
-      <dx-data-grid
-        [dataSource]="row.data.items"
-        [showBorders]="true"
-        [columnAutoWidth]="true"
-        [allowColumnResizing]="true"
-        columnResizingMode="widget"
-      >
-        <dxi-column dataField="colour" caption="Colour" [width]="190"></dxi-column>
-        <dxi-column dataField="size" caption="Size" [width]="170"></dxi-column>
-        <dxi-column dataField="quantity" caption="Quantity" dataType="number" [width]="170"></dxi-column>
-        <dxi-column dataField="purchaseRate" caption="Purchase Rate" dataType="number" [width]="170"></dxi-column>
-        <dxi-column dataField="saleRate" caption="Sale Rate" dataType="number" [width]="170"></dxi-column>
-
-      </dx-data-grid>
-    </div>
 </dx-data-grid>
 
 

@@ -1,0 +1,165 @@
+/* =========================================================
+   src/styles.css ke NEECHE paste karo (purana kuch mat hatao).
+   Sab kuch .dash-page ke andar hai, isliye baaki screens par asar nahi.
+   dashboard.css (component wali) khali chhod do.
+   ========================================================= */
+
+.dash-page {
+  --d-green: #17402f;
+  --d-lime: #d9f24a;
+  --d-ink: #0f1f1a;
+  --d-muted: #8a96a8;
+  --d-line: #e7ece9;
+  --d-track: #eef2ef;
+}
+
+/* ---------- Header ---------- */
+.dash-page .dash-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.dash-page .dash-head h3 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.3px; color: var(--d-ink); }
+.dash-page .dash-head p  { margin: 4px 0 0; font-size: 13px; color: var(--d-muted); }
+
+/* ---------- Cards ---------- */
+.dash-page .dash-card {
+  min-width: 0;
+  background: #fff;
+  border: 1px solid var(--d-line);
+  border-radius: 20px;
+  padding: 20px 22px;
+  box-shadow: 0 1px 3px rgba(15, 31, 26, 0.04);
+}
+.dash-page .dash-card h4 { margin: 0; font-size: 15px; font-weight: 700; color: var(--d-ink); }
+.dash-page .dash-sub { margin: 3px 0 16px; font-size: 12px; color: var(--d-muted); }
+
+/* ---------- Summary cards ---------- */
+.dash-page .dash-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.dash-page .dash-icon {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 16px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+}
+.dash-page .dash-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dash-page .tone-green  { background: #e6f7ef; color: #0f9d6b; }
+.dash-page .tone-blue   { background: #eaf1ff; color: #2563eb; }
+.dash-page .tone-orange { background: #fff1e8; color: #ea580c; }
+.dash-page .tone-purple { background: #f3eeff; color: #7c3aed; }
+
+.dash-page .dash-kpi-label { font-size: 12px; font-weight: 500; letter-spacing: 0.3px; text-transform: uppercase; color: var(--d-muted); }
+.dash-page .dash-kpi-value { margin-top: 6px; font-size: 24px; font-weight: 700; letter-spacing: -0.3px; color: var(--d-ink); }
+.dash-page .dash-kpi-sub   { margin-top: 10px; font-size: 11.5px; color: var(--d-muted); }
+
+/* ---------- Rows ---------- */
+.dash-page .dash-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.dash-page .dash-row-wide { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+
+/* Charts ki height */
+.dash-page dx-chart { display: block; height: 220px; }
+
+/* ---------- Donut ---------- */
+.dash-page .dash-donut-wrap { display: flex; flex-direction: column; align-items: center; gap: 18px; padding-top: 4px; }
+
+.dash-page .dash-donut {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(var(--d-green) 0 var(--cash, 0%), var(--d-lime) var(--cash, 0%) 100%);
+}
+.dash-page .dash-donut-hole {
+  width: 94px;
+  height: 94px;
+  border-radius: 50%;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.dash-page .dash-donut-hole strong { font-size: 22px; font-weight: 700; color: var(--d-ink); line-height: 1.1; }
+.dash-page .dash-donut-hole span   { font-size: 10.5px; color: var(--d-muted); }
+
+.dash-page .dash-legend { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.dash-page .dash-legend li { display: flex; justify-content: space-between; font-size: 13px; color: #6b7787; }
+.dash-page .dash-legend b  { color: var(--d-ink); font-weight: 700; }
+.dash-page .dot { display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; }
+.dash-page .dot-dark { background: var(--d-green); }
+.dash-page .dot-lime { background: var(--d-lime); }
+
+/* ---------- Top selling fabrics ---------- */
+.dash-page .dash-rank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.dash-page .dash-rank-row { display: flex; align-items: baseline; gap: 10px; margin-bottom: 7px; }
+.dash-page .dash-rank .no   { width: 18px; font-size: 11.5px; font-weight: 600; color: #c3cbd6; }
+.dash-page .dash-rank .name { flex: 1; font-size: 13.5px; font-weight: 600; color: var(--d-ink); }
+.dash-page .dash-rank .amt  { font-size: 12.5px; font-weight: 500; color: #6b7787; }
+.dash-page .dash-bar { height: 6px; border-radius: 999px; background: var(--d-track); overflow: hidden; }
+.dash-page .dash-bar i { display: block; height: 100%; border-radius: 999px; background: var(--d-green); transition: width 0.6s ease; }
+
+/* ---------- Low stock / Recent payments lists ---------- */
+.dash-page .dash-list { list-style: none; margin: 0; padding: 0; }
+.dash-page .dash-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--d-line);
+}
+.dash-page .dash-list li:first-child { border-top: 0; padding-top: 0; }
+.dash-page .dash-list .grow { flex: 1; min-width: 0; }
+.dash-page .dash-list .t { font-size: 13.5px; font-weight: 600; color: var(--d-ink); }
+.dash-page .dash-list .s { margin-top: 2px; font-size: 12px; color: var(--d-muted); }
+
+.dash-page .chip { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.dash-page .chip-red   { background: #fdecec; color: #b42318; }
+.dash-page .chip-amber { background: #fff4d6; color: #9a6700; }
+
+.dash-page .pay-tile {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.dash-page .pay-tile.in  { background: #e6f5c9; color: #2f5d0a; }
+.dash-page .pay-tile.out { background: #efeae6; color: #4a403a; }
+.dash-page .pay-amt { font-size: 13.5px; font-weight: 700; white-space: nowrap; }
+.dash-page .pay-amt.in  { color: #3a6b0a; }
+.dash-page .pay-amt.out { color: var(--d-ink); }
+
+.dash-page .dash-empty { padding: 8px 0; font-size: 13px; color: var(--d-muted); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1200px) { .dash-page .dash-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px)  { .dash-page .dash-row,
+                              .dash-page .dash-row-wide { grid-template-columns: 1fr; } }
+@media (max-width: 560px)  { .dash-page .dash-kpis { grid-template-columns: 1fr; } }

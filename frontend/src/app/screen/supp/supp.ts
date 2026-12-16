@@ -1,98 +1,122 @@
-import { Component, OnInit, signal } from '@angular/core';
-import { DxDataGridModule } from 'devextreme-angular';
-import { Supplierservice } from '../../supplierservice';
+import { Component, OnInit, signal, computed } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import { DxDataGridModule, DxSelectBoxModule } from 'devextreme-angular';
 import { firstValueFrom } from 'rxjs';
-import { exportDataGrid as exportDataGridToPdf } from 'devextreme/pdf_exporter';
-import { jsPDF } from 'jspdf';
-import { Workbook } from 'devextreme-exceljs-fork';
-import { saveAs } from 'file-saver';
-import { exportDataGrid } from 'devextreme/excel_exporter';
-
+import { Supplierservice } from '../../supplierservice';
+import { NotifyService } from '../../notifyservice';
 
 @Component({
   selector: 'app-supp',
-  imports: [DxDataGridModule],
+  imports: [DxDataGridModule, DxSelectBoxModule, DecimalPipe],
   templateUrl: './supp.html',
   styleUrl: './supp.css',
 })
-export class Supp implements OnInit{
+export class Supp implements OnInit {
 
-constructor(private supp: Supplierservice){}
+  constructor(private supp: Supplierservice, private notify: NotifyService) {}
 
-  gridData= signal<any>([]);
-  ngOnInit(){
+  all = signal<any[]>([]);
+  status = signal<string>('active');
+  statusOptions = [
+    { id: 'active', text: 'Active' },
+    { id: 'deactive', text: 'Deactivated' },
+    { id: 'all', text: 'All' },
+  ];
+
+  gridData = computed(() => {
+    const s = this.status();
+    return this.all().filter(x => s === 'all' || (s === 'active' ? x.isActive : !x.isActive));
+  });
+
+  cards = computed(() => {
+    const list = this.all();
+    const active = list.filter(x => x.isActive);
+    return [
+      { label: 'TOTAL VENDORS', value: active.length, prefix: '' },
+      { label: 'TOTAL PAYABLE', value: active.reduce((sum, x) => sum + x.openingBalance, 0), prefix: 'Rs. ' },
+      { label: 'WITH BALANCE', value: active.filter(x => x.openingBalance > 0).length, prefix: '' },
+      { label: 'DEACTIVATED', value: list.length - active.length, prefix: '' },
+    ];
+  });
+
+  ngOnInit() {
     this.getallsupp();
   }
 
-async getallsupp() {
-  try {
-    const res: any = await firstValueFrom(this.supp.getsupp());
-    this.gridData.set([...res]);
-  } catch (error: any) {
-    alert(error?.error?.message || 'Something Went Wrong');
+  onStatusChange(e: any) {
+    this.status.set(e.value);
   }
-}
 
-OnGridAdding(e: any) {
-  const grid = e.component;
-
-  e.cancel = (async () => {
+  async getallsupp() {
     try {
-      await firstValueFrom(this.supp.postsupp(e.data));
-      await this.getallsupp();
-      setTimeout(() => grid.cancelEditData());
+      const res: any = await firstValueFrom(this.supp.getsupp('all'));
+      this.all.set([...res]);
     } catch (error: any) {
-      alert(error?.error?.message || 'Failed to Add Supplier..');
+      this.notify.error(error?.error?.message || 'Something Went Wrong');
     }
-    return true;
-  })();
-}
+  }
 
-OngridEditing(e: any) {
-  const grid = e.component;
-  const updatedData = Object.assign({}, e.oldData, e.newData);
+  isActiveRow = (e: any) => e.row.data.isActive;
+  isInactiveRow = (e: any) => !e.row.data.isActive;
+  canDeactivate = (e: any) => e.row.data.isActive && e.row.data.openingBalance === 0;
 
-  e.cancel = (async () => {
+  onDeactivate = (e: any) => { e.event?.preventDefault(); this.deactivate(e.row.data); };
+  onActivate = (e: any) => { e.event?.preventDefault(); this.activate(e.row.data); };
+
+  async deactivate(row: any) {
+    if (!confirm(`"${row.name}" Deactivate ?`)) return;
     try {
-      await firstValueFrom(this.supp.editsupp(updatedData));
+      const res: any = await firstValueFrom(this.supp.deactivatesupp(row.id));
+      this.notify.success(res?.message || 'Supplier Deactivated');
       await this.getallsupp();
-      setTimeout(() => grid.cancelEditData());
     } catch (error: any) {
-      alert(error?.error?.message || 'Failed To Edit Supplier');
+      this.notify.error(error?.error?.message || 'Something Went Wrong');
     }
-    return true;
-  })();
-}
+  }
 
-  
-     onExporting(e:any) {
-          if (e.format === 'xlsx') {
-              const workbook = new Workbook();
-              const worksheet = workbook.addWorksheet('Supplier');
-              exportDataGrid({
-                  component: e.component,
-                  worksheet,
-                  autoFilterEnabled: true,
-              }).then(() => {
-                  workbook.xlsx.writeBuffer().then((buffer) => {
-                  saveAs(new Blob([buffer], { type: 'application/octet-stream' }), 'Supplier.xlsx');
-                  });
-              });
-          } 
-          else if (e.format === 'pdf') {
-              const doc = new jsPDF();
-              exportDataGridToPdf({
-                  jsPDFDocument: doc,
-                  component: e.component
-              }).then(() => {
-                  doc.save('Supplier.pdf');
-              })
-          }
+  async activate(row: any) {
+    try {
+      const res: any = await firstValueFrom(this.supp.activatesupp(row.id));
+      this.notify.success(res?.message || 'Supplier Activated');
+      await this.getallsupp();
+    } catch (error: any) {
+      this.notify.error(error?.error?.message || 'Something Went Wrong');
+    }
+  }
+
+  OnGridAdding(e: any) {
+    e.cancel = (async () => {
+      try {
+        const res: any = await firstValueFrom(this.supp.postsupp(e.data));
+        this.notify.success(res?.message || 'Supplier Added Successfully');
+        await this.getallsupp();
+        return false;
+      } catch (error: any) {
+        this.notify.error(error?.error?.message || 'Failed to Add Supplier..');
+        return true;
       }
-
-      onEditorPreparing(e: any) {
-  if (e.parentType === 'dataRow' && e.dataField === 'openingBalance') {
-    e.editorOptions.readOnly = !e.row.isNewRow;
+    })();
   }
-}
+
+  OngridEditing(e: any) {
+    const updatedData = Object.assign({}, e.oldData, e.newData);
+
+    e.cancel = (async () => {
+      try {
+        const res: any = await firstValueFrom(this.supp.editsupp(updatedData));
+        this.notify.success(res?.message || 'Supplier Updated Successfully');
+        await this.getallsupp();
+        return false;
+      } catch (error: any) {
+        this.notify.error(error?.error?.message || 'Failed To Edit Supplier');
+        return true;
+      }
+    })();
+  }
+
+  onEditorPreparing(e: any) {
+    if (e.parentType === 'dataRow' && e.dataField === 'openingBalance') {
+      e.editorOptions.readOnly = !e.row.isNewRow;
+    }
+  }
 }

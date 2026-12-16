@@ -79,11 +79,14 @@ namespace backend.Controllers
 		}
 
 		[HttpGet("GET")]
-		public async Task<IActionResult> GetParties() 
+		public async Task<IActionResult> GetParties([FromQuery] string status = "active") 
 		{
 		try{
-				var Parties = await _context.Parties.ToListAsync();
-				return Ok(Parties);
+				var query = _context.Parties.AsQueryable();
+				if (status == "active") query = query.Where(s => s.IsActive);
+				else if (status == "deactive") query = query.Where(s => !s.IsActive);
+				var parties = await query.ToListAsync();
+				return Ok(parties);
 		}
 		catch(Exception ex)
 		{
@@ -195,6 +198,51 @@ namespace backend.Controllers
 			catch (Exception ex)
 			{
 				_logger.LogError(ex, "Error While Deleting Parties{Id}", id);
+				return StatusCode(500, new { message = "Something Went Wrong!.." });
+			}
+
+		}
+
+
+		[HttpPut("Deactivate/{id}")]
+		public async Task<IActionResult> Deactivate(int id)
+		{
+			try
+			{
+				var parties = await _context.Parties.FindAsync(id);
+				if (parties == null)
+					return NotFound(new { message = "Parties Not Found!.." });
+
+				if (parties.OpeningBalance != 0)
+					return BadRequest(new { message = $"Balance Is Rs. {parties.OpeningBalance:N0}. Clear The Account First" });
+
+				parties.IsActive = false;
+				await _context.SaveChangesAsync();
+				return Ok(new { message = "Parties Deactivated" });
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, "Error While Deactivating Parties {Id}", id);
+				return StatusCode(500, new { message = "Something Went Wrong!.." });
+			}
+		}
+
+		[HttpPut("Activate/{id}")]
+		public async Task<IActionResult> Activate(int id)
+		{
+			try
+			{
+				var parties = await _context.Parties.FindAsync(id);
+				if (parties == null)
+					return NotFound(new { message = "Parties Not Found!.." });
+
+				parties.IsActive = true;
+				await _context.SaveChangesAsync();
+				return Ok(new { message = "Parties Activated" });
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError(ex, "Error While Activating Parties {Id}", id);
 				return StatusCode(500, new { message = "Something Went Wrong!.." });
 			}
 

@@ -4,6 +4,18 @@
     <p>Review all saved invoices</p>
 </div>
 
+<div class="report-page" style="margin-bottom:16px">
+  <div class="cards">
+    @for (c of cards(); track c.label) {
+      <div class="card">
+        <span>{{ c.label }}</span>
+        <h2>{{ c.prefix }}{{ c.value | number }}</h2>
+        @if (c.note) { <small>{{ c.note }}</small> }
+      </div>
+    }
+  </div>
+</div>
+
 <dx-data-grid
 [dataSource]="sales()"
     keyExpr="id"
@@ -48,37 +60,63 @@
 
 @if (printData(); as b) {
   <div class="print-area">
-    <h2 class="p-center">Mohsin and Brother's Fabric</h2>
-    <p class="p-center">Invoice: {{ b.billNo }}</p>
-    <p>Date: {{ b.date | date:'dd MMM yyyy, h:mm a' }}</p>
-    <p>Customer: {{ b.customerName }} ({{ b.paymentType }})</p>
+    <div class="inv-shapes"></div>
 
-    <table class="p-table">
-      <thead>
-        <tr><th>Item</th><th>Qty</th><th>Rate</th><th>Total</th></tr>
-      </thead>
-      <tbody>
-        @for (r of b.items; track $index) {
+    <div class="inv-page">
+
+      <header class="inv-brand">
+        <svg viewBox="0 0 24 24" class="inv-logo"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+        <div class="inv-shop">Mohsin and Brother's Fabric</div>
+        <div class="inv-contact">YOUR SHOP ADDRESS HERE<br>Phone: 03XX XXXXXXX</div>
+      </header>
+
+      <h1 class="inv-title">INVOICE</h1>
+
+      <div class="inv-meta">
+        <div><b>Invoice No:</b><span>{{ b.billNo }}</span></div>
+        <div><b>Date:</b><span>{{ b.date | date:'dd MMM yyyy, h:mm a' }}</span></div>
+      </div>
+      <div class="inv-bill"><b>Bill to:</b><span>{{ b.customerName }} ({{ b.paymentType }})</span></div>
+
+      <table class="inv-table">
+        <thead>
           <tr>
-            <td>{{ r.fabricName }} - {{ r.colour }}</td>
-            <td>{{ r.quantity }} {{ r.unit }}</td>
-            <td>{{ r.saleRate }}</td>
-            <td>{{ r.total }}</td>
+            <th class="c-no">No</th>
+            <th>Description</th>
+            <th class="num">Qty</th>
+            <th class="num">Rate</th>
+            <th class="num">Amount</th>
           </tr>
-        }
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          @for (r of b.items; track $index; let i = $index) {
+            <tr>
+              <td class="c-no">{{ i + 1 }}.</td>
+              <td>{{ r.fabricName }} - {{ r.colour }}</td>
+              <td class="num">{{ r.quantity | number:'1.0-2' }} {{ r.unit }}</td>
+              <td class="num">{{ r.saleRate | number:'1.0-2' }}</td>
+              <td class="num">{{ r.total | number:'1.0-2' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
 
-    <div class="p-sum"><span>Subtotal</span><span>Rs {{ b.subTotal }}</span></div>
-    <div class="p-sum"><span>Discount</span><span>Rs {{ b.discount }}</span></div>
-    <div class="p-sum p-bold"><span>Total</span><span>Rs {{ b.total }}</span></div>
+      <div class="inv-totals">
+        <div class="inv-row"><span>Subtotal</span><span>Rs {{ b.subTotal | number:'1.0-2' }}</span></div>
+        <div class="inv-row"><span>Discount</span><span>Rs {{ b.discount | number:'1.0-2' }}</span></div>
+        <div class="inv-row inv-grand"><span>Total</span><span>Rs {{ b.total | number:'1.0-2' }}</span></div>
+      </div>
 
-    @if (b.paymentType === 'Credit') {
-      <div class="p-sum"><span>Received</span><span>Rs {{ b.paid }}</span></div>
-      <div class="p-sum p-bold"><span>Remaining</span><span>Rs {{ b.remaining }}</span></div>
-    }
+      @if (b.paymentType === 'Credit') {
+        <div class="inv-paid">
+          <div><b>Received</b><span>Rs : {{ b.paid | number:'1.0-2' }}</span></div>
+          <div><b>Remaining</b><span>Rs : {{ b.remaining | number:'1.0-2' }}</span></div>
+        </div>
+      }
 
-    <p class="p-center">Thank you!</p>
+      <div class="inv-foot">If you have any question please contact : 03XX XXXXXXX</div>
+
+    </div>
   </div>
 }
 

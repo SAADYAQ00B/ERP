@@ -15,6 +15,16 @@ export class Reportservice {
   getsalesreports(filter: any ={}){
     return this.http.get(`${environment.apiUrl}/Reports/sales`, {params: this.clean(filter)});
   }
+
+  getpartyreports(filter: any={}){
+    return this.http.get(`${environment.apiUrl}/Reports/parties`, {params: this.clean(filter)});
+  }
+
+  getsupplierreports(filter: any={}){
+    return this.http.get(`${environment.apiUrl}/Reports/suppliers`, {params: this.clean(filter)});
+  }
+
+
   private clean(filters: any) {
   return Object.fromEntries(
     Object.entries(filters).filter(([, v]) => v != null && v !== '')

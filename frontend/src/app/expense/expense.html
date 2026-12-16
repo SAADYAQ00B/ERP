@@ -1,0 +1,94 @@
+<div class="container report-page">
+  <div class="page-header">
+    <h3>Expense</h3>
+    <p>Expense Manage and add Expenses</p>
+  </div>
+
+  <div class="cards">
+    @for (c of cards(); track c.label) {
+      <div class="card">
+        <span>{{ c.label }}</span>
+        <h2>Rs. {{ c.value | number }}</h2>
+        <small>{{ c.sub }}</small>
+      </div>
+    }
+  </div>
+  
+  <dx-data-grid
+  [dataSource]="expense()"
+  keyExpr="id"
+  [showBorders]="true"
+  [columnAutoWidth]="true"
+  (onRowInserting)="onGridAdding($event)"
+  (onExporting)="onExporting($event)"
+  (onRowUpdating)="onGridEditing($event)"
+  (onRowRemoving)="onGridDelete($event)"
+  >
+
+     <dxo-data-grid-export
+        [enabled]="true"
+        [formats]="['xlsx', 'pdf']"
+    ></dxo-data-grid-export>
+<dxo-editing
+mode="popup"
+[allowAdding]="true"
+[allowUpdating]="true"
+
+    [allowDeleting]="true"
+>
+
+      <dxo-texts 
+            confirmDeleteMessage="Are you sure you want to delete this Expense?">
+        </dxo-texts>
+
+   <dxo-popup
+   title="Expense Configuration"
+   [showTitle]="true"
+   [width]="700"
+   [height]="300"
+   >
+</dxo-popup> 
+</dxo-editing>
+
+<dxo-paging [pageSize]="10"></dxo-paging>
+<dxo-pager
+  [visible]="true"
+  [showPageSizeSelector]="true"
+  [allowedPageSizes]="[5, 10, 20, 50]"
+  [showInfo]="true"
+  [showNavigationButtons]="true">
+</dxo-pager>
+
+<dxo-search-panel 
+    [visible]="true" 
+    [width]="250" 
+    placeholder="Search ...">
+  </dxo-search-panel>
+
+   <dxo-toolbar>
+ 
+    <dxi-item 
+      name="addRowButton" 
+      location="after" 
+      showText="always"
+      [options]="{ text: 'Add Expense', icon: 'add' }"
+    ></dxi-item>
+    
+    <dxi-item name="exportButton" location="after"></dxi-item>
+    <dxi-item name="searchPanel" location="after"></dxi-item>
+  </dxo-toolbar>
+
+    <dxi-column dataField="name" caption="Name">
+         <dxi-validation-rule type="required" message="Name is Required"></dxi-validation-rule>
+    </dxi-column>
+       <dxi-column dataField="expenseDate" caption="Date" dataType="date" format="dd MMM yyyy">
+         <dxi-validation-rule type="required" message="Date is Required"></dxi-validation-rule>
+       </dxi-column>
+            <dxi-column dataField="details" caption="Details">
+            </dxi-column>
+        <dxi-column dataField="price" caption="Price" alignment="center" dataType="number">
+            <dxi-validation-rule type="range" [min]="0" message="Amount cannot be negative"></dxi-validation-rule>
+        </dxi-column>
+</dx-data-grid>
+
+  </div>

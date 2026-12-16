@@ -177,13 +177,18 @@ body {
   color: var(--ws-green) !important;
 }
 
-@page { size: A4; margin: 10mm; }
+@page { size: A4; margin: 0; }
 
 .print-area { display: none; }
 
 @media print {
-  body * { visibility: hidden; }
+  /* App ka overflow:hidden print me khol do (lambi bill ka sirf pehla page na aaye) */
+  html, body {
+    height: auto !important;
+    overflow: visible !important;
+  }
 
+  body * { visibility: hidden; }
   .print-area, .print-area * { visibility: visible; }
 
   .print-area {
@@ -192,19 +197,149 @@ body {
     left: 0;
     top: 0;
     width: 100%;
-    color: #000;
-    font-family: Arial, sans-serif;
-    font-size: 14px;
+    color: #111;
+    font-family: 'Manrope', sans-serif;
+    font-size: 12.5px;
+    line-height: 1.5;
+    font-feature-settings: 'tnum';
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    overflow: hidden;
   }
 
-  .p-center { text-align: center; margin: 2px 0; }
-  .print-area p { margin: 3px 0; }
+  .print-area b { font-weight: 700; }
 
-  .p-table { width: 100%; border-collapse: collapse; margin: 10px 0; }
-  .p-table th, .p-table td { border-bottom: 1px solid #000; padding: 5px 3px; text-align: left; }
+  /* ---------- Upar-left ke grey diagonal shapes ---------- */
+  .inv-shapes {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 62mm;
+    height: 62mm;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .inv-shapes::before,
+  .inv-shapes::after {
+    content: '';
+    position: absolute;
+    transform: rotate(45deg);
+  }
+  .inv-shapes::before {
+    width: 50mm; height: 50mm;
+    left: -30mm; top: -6mm;
+    background: #ececec;
+  }
+  .inv-shapes::after {
+    width: 40mm; height: 40mm;
+    left: -6mm; top: 14mm;
+    background: #f5f5f5;
+  }
 
-  .p-sum { display: flex; justify-content: space-between; margin: 3px 0; }
-  .p-bold { font-weight: 700; }
+  /* ---------- Page content ---------- */
+  .inv-page {
+    position: relative;
+    z-index: 1;
+    padding: 14mm 16mm 12mm;
+    box-sizing: border-box;
+  }
+
+  /* Logo + shop ka naam (right side) */
+  .inv-brand { text-align: right; }
+  .inv-logo {
+    width: 14mm;
+    height: 14mm;
+    fill: none;
+    stroke: #111;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    margin-bottom: 2mm;
+  }
+  .inv-shop { font-size: 15px; font-weight: 800; letter-spacing: -0.2px; }
+  .inv-contact { margin-top: 1.5mm; font-size: 10.5px; color: #444; line-height: 1.5; }
+
+  /* Bada INVOICE title */
+  .inv-title {
+    margin: 16mm 0 9mm;
+    font-size: 46px;
+    font-weight: 300;
+    letter-spacing: 1.5px;
+    line-height: 1;
+    text-align: left;
+  }
+
+  /* Invoice no / date / bill to */
+  .inv-meta {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 2.5mm;
+  }
+  .inv-meta b,
+  .inv-bill b { margin-right: 4mm; }
+  .inv-meta span,
+  .inv-bill span { color: #444; }
+  .inv-bill { margin-bottom: 8mm; }
+
+  /* ---------- Items table ---------- */
+  .inv-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-top: 1px dashed #666;
+    border-bottom: 1px dashed #666;
+  }
+  .inv-table thead tr { border-bottom: 1px dashed #666; }
+  .inv-table th {
+    padding: 3mm 1.5mm;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .inv-table td {
+    padding: 2.2mm 1.5mm;
+    text-align: left;
+  }
+  .inv-table tbody tr:first-child td { padding-top: 3.5mm; }
+  .inv-table tbody tr:last-child td  { padding-bottom: 3.5mm; }
+  .inv-table tr { break-inside: avoid; }
+  .inv-table .num { text-align: right; white-space: nowrap; }
+  .inv-table .c-no { width: 10mm; }
+
+  /* ---------- Subtotal / Discount / Total ---------- */
+  .inv-totals {
+    width: 70mm;
+    margin: 5mm 0 0 auto;
+  }
+  .inv-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.8mm 1.5mm;
+    font-size: 13px;
+  }
+  .inv-grand {
+    margin-top: 1.5mm;
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  /* ---------- Received / Remaining (neeche left) ---------- */
+  .inv-paid {
+    margin-top: 6mm;
+    font-size: 12px;
+    line-height: 1.9;
+  }
+  .inv-paid b { display: inline-block; width: 24mm; }
+  .inv-paid span { color: #333; }
+
+  /* ---------- Footer ---------- */
+  .inv-foot {
+    margin-top: 14mm;
+    padding-top: 3.5mm;
+    border-top: 1px dashed #666;
+    text-align: center;
+    font-size: 10.5px;
+    color: #444;
+  }
 }
 
 button,
@@ -224,4 +359,288 @@ textarea {
   font-family: 'Manrope', sans-serif !important;
 }
 
+:root {
+  --ws-field-h: 40px;
+  --ws-ring: rgba(17, 43, 36, 0.1);
+  --ws-placeholder: #9aa8a1;
+}
+
+/* ---------- 1. Saare input boxes ---------- */
+.dx-texteditor.dx-editor-outlined {
+  background: #fff;
+  border: 1px solid var(--ws-border) !important;
+  border-radius: 12px;
+  box-shadow: none !important;
+  min-height: var(--ws-field-h);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* Fluent theme ki neeche wali moti line hatao */
+.dx-texteditor.dx-editor-outlined::after {
+  display: none !important;
+}
+
+.dx-texteditor.dx-editor-outlined.dx-state-hover:not(.dx-state-focused) {
+  border-color: #c9d5cf !important;
+}
+
+.dx-texteditor.dx-editor-outlined.dx-state-focused {
+  border-color: var(--ws-green) !important;
+  box-shadow: 0 0 0 3px var(--ws-ring) !important;
+}
+
+/* Andar ka text aur placeholder */
+.dx-texteditor-input {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ws-text);
+}
+
+.dx-placeholder,
+.dx-placeholder::before {
+  color: var(--ws-placeholder) !important;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+/* ---------- 2. Icons (search, calendar, dropdown arrow, clear) ---------- */
+.dx-texteditor .dx-icon-search,
+.dx-searchbox .dx-icon {
+  color: var(--ws-muted);
+}
+
+.dx-dropdowneditor-icon {
+  color: var(--ws-muted) !important;
+}
+
+.dx-dropdowneditor.dx-state-hover .dx-dropdowneditor-icon,
+.dx-dropdowneditor.dx-state-focused .dx-dropdowneditor-icon {
+  color: var(--ws-green) !important;
+}
+
+.dx-clear-button-area .dx-icon-clear {
+  color: var(--ws-muted);
+}
+.dx-clear-button-area .dx-icon-clear:hover {
+  color: var(--ws-green);
+}
+
+/* ---------- 3. Grid: search panel aur filter row ---------- */
+.dx-datagrid-search-panel.dx-texteditor {
+  min-height: var(--ws-field-h);
+}
+
+.dx-datagrid-filter-row .dx-texteditor.dx-editor-outlined {
+  border-radius: 8px;
+  min-height: 34px;
+}
+
+.dx-datagrid-filter-row .dx-texteditor-input {
+  font-size: 13px;
+}
+
+/* ---------- 4. Dropdown ka popup (SelectBox / DateBox) ---------- */
+.dx-dropdowneditor-overlay .dx-overlay-content {
+  border: 1px solid var(--ws-border);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(17, 43, 36, 0.14);
+  overflow: hidden;
+}
+
+.dx-dropdowneditor-overlay .dx-list-item {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.dx-dropdowneditor-overlay .dx-list-item.dx-state-hover {
+  background: #f3f7f4 !important;
+}
+
+.dx-dropdowneditor-overlay .dx-list-item.dx-list-item-selected {
+  background: var(--ws-lime-tint) !important;
+  color: var(--ws-green) !important;
+  font-weight: 700;
+}
+
+/* ---------- 5. Calendar (date select karne wala) ---------- */
+.dx-calendar .dx-calendar-caption-button {
+  color: var(--ws-green) !important;
+  font-weight: 700;
+}
+
+.dx-calendar .dx-calendar-cell {
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+.dx-calendar .dx-calendar-cell.dx-state-hover:not(.dx-calendar-selected-date) {
+  background: var(--ws-lime-tint);
+}
+
+.dx-calendar .dx-calendar-cell.dx-calendar-selected-date,
+.dx-calendar .dx-calendar-cell.dx-calendar-selected-date.dx-state-hover {
+  background: var(--ws-green) !important;
+  color: #fff !important;
+}
+
+.dx-calendar .dx-calendar-cell.dx-calendar-today:not(.dx-calendar-selected-date) {
+  box-shadow: inset 0 0 0 1px var(--ws-green);
+  color: var(--ws-green);
+}
+
+/* ---------- 6. Buttons (blue "Show" jaise) -> dark green ---------- */
+.dx-button-mode-contained.dx-button-default {
+  background-color: var(--ws-green) !important;
+  border-radius: 12px;
+}
+
+.dx-button-mode-contained.dx-button-default .dx-button-text,
+.dx-button-mode-contained.dx-button-default .dx-icon {
+  color: #fff !important;
+  font-weight: 600;
+}
+
+.dx-button-mode-contained.dx-button-default.dx-state-hover {
+  background-color: var(--ws-green-soft) !important;
+}
+
+
+.page-header { margin-bottom: 18px; }
+.page-header h3 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.3px; color: #0f1f1a; }
+.page-header p  { margin: 4px 0 0; font-size: 12.5px; color: #8a96a8; }
+
+.report-page .filter-bar { display: flex; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+
+/* ---------- Cards ---------- */
+.report-page .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+
+.report-page .card {
+  background: #fff;
+  border: 1px solid #e7ece9;
+  border-radius: 20px;
+  padding: 20px 22px;
+  box-shadow: 0 1px 3px rgba(15, 31, 26, 0.04);
+  min-width: 0;
+}
+
+.report-page .cards .card span {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: #8a96a8;
+}
+
+.report-page .cards .card h2 {
+  margin: 6px 0 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: #0f1f1a;
+}
+
+.report-page .cards .card small {
+  display: block;
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: #8a96a8;
+}
+
+/* ---------- Card icons (sirf CSS) ---------- */
+.report-page .cards .card::before {
+  content: '';
+  display: block;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 16px;
+  border-radius: 13px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 20px;
+}
+
+.report-page .cards .card:nth-child(1)::before {
+  background-color: #e6f7ef;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f9d6b' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M16 7h6v6'/><path d='m22 7-8.5 8.5-5-5L2 17'/></svg>");
+}
+.report-page .cards .card:nth-child(2)::before {
+  background-color: #eaf1ff;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1'/><path d='M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4'/></svg>");
+}
+.report-page .cards .card:nth-child(3)::before {
+  background-color: #fff1e8;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ea580c' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/><circle cx='9' cy='7' r='4'/><path d='M22 21v-2a4 4 0 0 0-3-3.87'/><path d='M16 3.13a4 4 0 0 1 0 7.75'/></svg>");
+}
+.report-page .cards .card:nth-child(4)::before {
+  background-color: #f3eeff;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237c3aed' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z'/><path d='M14 8H8'/><path d='M16 12H8'/><path d='M13 16H8'/></svg>");
+}
+
+/* ---------- Charts row ---------- */
+.report-page .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+.report-page .charts > .card { padding: 22px 24px; }
+.report-page .solo { margin: 16px 0; }
+
+.report-page .card h4 { margin: 0; font-size: 15px; font-weight: 700; color: #0f1f1a; }
+.report-page .card-sub { margin: 3px 0 20px; font-size: 11.5px; color: #8a96a8; }
+
+/* Rank bars (top selling / highest baqi) */
+.report-page .rank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
+.report-page .rank-row { display: flex; align-items: baseline; gap: 10px; margin-bottom: 7px; }
+.report-page .rank .rank-no   { width: 18px; font-size: 11.5px; font-weight: 600; color: #c3cbd6; letter-spacing: 0; text-transform: none; }
+.report-page .rank .rank-name { flex: 1; font-size: 13.5px; font-weight: 600; color: #0f1f1a; letter-spacing: 0; text-transform: none; }
+.report-page .rank .rank-amt  { font-size: 12.5px; font-weight: 500; color: #6b7787; letter-spacing: 0; text-transform: none; }
+
+.report-page .bar { height: 6px; border-radius: 999px; background: #eef2ef; overflow: hidden; }
+.report-page .bar i { display: block; height: 100%; border-radius: 999px; background: #17402f; transition: width 0.6s ease; }
+
+/* Donut */
+.report-page .donut-wrap { display: flex; align-items: center; justify-content: center; gap: 40px; flex-wrap: wrap; padding: 6px 0 2px; }
+
+.report-page .donut {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(#17402f 0 var(--cash, 0%), #d9f24a var(--cash, 0%) var(--upto, 100%), #e05252 var(--upto, 100%) 100%);
+}
+
+.report-page .donut-hole {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.report-page .donut-hole strong { font-size: 24px; font-weight: 700; color: #0f1f1a; line-height: 1.1; }
+.report-page .donut-hole span   { font-size: 10.5px; color: #8a96a8; }
+
+.report-page .legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 20px; }
+.report-page .legend-label { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #6b7787; }
+.report-page .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.report-page .dot-dark { background: #17402f; }
+.report-page .dot-lime { background: #d9f24a; }
+.report-page .dot-red  { background: #e05252; }
+.report-page .legend-value { margin-top: 5px; font-size: 20px; font-weight: 700; color: #0f1f1a; }
+
+/* Grid: card ke andar card na dikhe (.card ke BAAD likha hai, zaroori) */
+.report-page .grid-card {
+  margin-top: 16px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+@media (max-width: 900px) {
+  .report-page .charts { grid-template-columns: 1fr; }
+}
+
+/* Khatam (sold-out) rows laal: Stock screen aur Stock report dono me */
+.dx-datagrid .out-row > td { background: #fdecec !important; }
 

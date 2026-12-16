@@ -1,1 +1,93 @@
-<p>party-report works!</p>
+<div class="container report-page">
+  <div class="page-header">
+    <h3>Parties Report</h3>
+    <p>Bills, payments received and remaining balance of every party</p>
+  </div>
+
+  <div class="filter-bar">
+    <dx-select-box [dataSource]="partyList()" valueExpr="id" displayExpr="name"
+      placeholder="All parties" [showClearButton]="true" [width]="220"
+      (onValueChanged)="partyId.set($event.value)"></dx-select-box>
+
+    <dx-date-box placeholder="From date" type="date" displayFormat="dd MMM yyyy"
+      dateSerializationFormat="yyyy-MM-dd" [showClearButton]="true"
+      (onValueChanged)="fromDate.set($event.value)"></dx-date-box>
+
+    <dx-date-box placeholder="To date" type="date" displayFormat="dd MMM yyyy"
+      dateSerializationFormat="yyyy-MM-dd" [showClearButton]="true"
+      (onValueChanged)="toDate.set($event.value)"></dx-date-box>
+
+    <dx-button text="Show" type="default" (onClick)="load()"></dx-button>
+  </div>
+
+  <div class="cards">
+    @for (c of cards(); track c.label) {
+      <div class="card">
+        <span>{{ c.label }}</span>
+        <h2>{{ c.prefix }}{{ c.value | number }}</h2>
+      </div>
+    }
+  </div>
+
+  @if (ledger(); as l) {
+    <div class="card solo">
+      <h4>{{ party_()?.name }}</h4>
+      <p class="card-sub">{{ party_()?.phone }} · {{ party_()?.address }}</p>
+      <h2>Current balance: Rs. {{ party_()?.openingBalance | number }}</h2>
+    </div>
+
+    <div class="card grid-card">
+      <dx-data-grid [dataSource]="l.rows" [showBorders]="true" [columnAutoWidth]="true"
+        (onExporting)="onLedgerExporting($event)">
+
+        <dxo-data-grid-export [enabled]="true" [formats]="['xlsx', 'pdf']"></dxo-data-grid-export>
+        <dxo-paging [pageSize]="20"></dxo-paging>
+        <dxo-pager [visible]="true" [showInfo]="true"></dxo-pager>
+
+        <dxi-column dataField="date" caption="Date" dataType="date" format="dd MMM yyyy"></dxi-column>
+        <dxi-column dataField="type" caption="Type"></dxi-column>
+        <dxi-column dataField="ref" caption="Reference"></dxi-column>
+        <dxi-column dataField="method" caption="Method"></dxi-column>
+        <dxi-column dataField="credit" caption="Credit" dataType="number" format="#,##0"></dxi-column>
+        <dxi-column dataField="recieved" caption="Recieved" dataType="number" format="#,##0"></dxi-column>
+        <dxi-column dataField="balance" caption="Balance" dataType="number" format="#,##0"></dxi-column>
+      </dx-data-grid>
+    </div>
+  } @else {
+    <div class="card solo">
+      <h4>Highest remaining</h4>
+      <p class="card-sub">Top 5 parties by remaining balance</p>
+
+      @let max = top()[0]?.remaining || 1;
+      <ul class="rank">
+        @for (p of top(); track p.id) {
+          <li>
+            <div class="rank-row">
+              <span class="rank-no">{{ $index + 1 | number:'2.0-0' }}</span>
+              <span class="rank-name">{{ p.name }}</span>
+              <span class="rank-amt">Rs. {{ p.remaining | number }}</span>
+            </div>
+            <div class="bar"><i [style.width.%]="p.remaining / max * 100"></i></div>
+          </li>
+        }
+      </ul>
+    </div>
+
+    <div class="card grid-card">
+      <dx-data-grid [dataSource]="data().parties" keyExpr="id" [showBorders]="true"
+        [columnAutoWidth]="true" (onExporting)="onExporting($event)">
+
+        <dxo-data-grid-export [enabled]="true" [formats]="['xlsx', 'pdf']"></dxo-data-grid-export>
+        <dxo-search-panel [visible]="true" [width]="250" placeholder="Search ..."></dxo-search-panel>
+        <dxo-paging [pageSize]="10"></dxo-paging>
+        <dxo-pager [visible]="true" [showPageSizeSelector]="true" [allowedPageSizes]="[10, 20, 50]" [showInfo]="true"></dxo-pager>
+
+        <dxi-column dataField="name" caption="Party"></dxi-column>
+        <dxi-column dataField="phone" caption="Phone"></dxi-column>
+        <dxi-column dataField="billed" caption="Billed" dataType="number" format="#,##0"></dxi-column>
+        <dxi-column dataField="paid" caption="Received" dataType="number" format="#,##0"></dxi-column>
+        <dxi-column dataField="remaining" caption="Remaining" dataType="number" format="#,##0"></dxi-column>
+      </dx-data-grid>
+    </div>
+  }
+</div>

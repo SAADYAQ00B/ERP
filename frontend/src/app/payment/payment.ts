@@ -7,6 +7,7 @@ import { Supplierservice } from '../supplierservice';
 import { Partyservice } from '../partyservice';
 import { Posservice } from '../posservice';
 import { environment } from '../environment';
+import { NotifyService } from '../notifyservice';
 @Component({
   selector: 'app-payment',
   imports: [ DxDataGridModule,DxSelectBoxModule, DecimalPipe],
@@ -25,7 +26,8 @@ export class Payment implements OnInit{
   constructor(private pay:Payservice,
      private supp:Supplierservice,
      private party: Partyservice,
-    private pos: Posservice){}
+    private pos: Posservice,
+    private notify:NotifyService){}
 
    gridData= signal<any>([]);
    parties = signal<any[]>([]);
@@ -87,7 +89,7 @@ filteredData = computed(() => {
 onProofPick(ev: any) {
   const f: File | undefined = ev.target.files?.[0];
   if (f && f.size > 5 * 1024 * 1024) {
-    alert('File 5 MB se chhoti honi chahiye');
+   this.notify.error('The file must be smaller than 5 MB');
     ev.target.value = '';
     this.proofFile = null;
     return;
@@ -101,7 +103,7 @@ async getparty(){
     const res:any = await firstValueFrom(this.party.getparty());
     this.parties.set([...res]);
   } catch(error:any){
-    alert(error?.error?.message || 'Could Not Load Parties');
+    this.notify.error(error?.error?.message || 'Could Not Load Parties');
   }
 }
 
@@ -110,7 +112,7 @@ async getparty(){
     const res:any = await firstValueFrom(this.supp.getsupp());
     this.suppliers.set([...res]);
   } catch(error:any){
-    alert(error?.error?.message || 'Could Not Load Suppliers');
+    this.notify.error(error?.error?.message || 'Could Not Load Suppliers');
   }
 }
   
@@ -119,39 +121,46 @@ async getparty(){
       const res: any = await firstValueFrom(this.pay.getpay());
     this.gridData.set([...res]);
     } catch (error: any) {
-      alert(error?.error?.message || 'Something Went Wrong');
+      this.notify.error(error?.error?.message || 'Something Went Wrong');
     }
   } 
 
-  async reversepay(id: number){
-    if(!confirm('Do you want to reverse this payment? The balance will be refunded, and the entry will be deleted.')){
-      return;
-    }
+  async reversepay(id: number) {
+    const ok = await this.notify.confirm(
+      'Do you want to reverse this payment? The balance will be refunded, and the entry will be deleted.'
+    );
+    if (!ok) return;
+
     try {
-      await firstValueFrom(this.pay.reversepayment(id));
+      const res: any = await firstValueFrom(this.pay.reversepayment(id));
+      this.notify.success(res?.message || 'Payment Reversed Successfully');
       await this.getallpay();
+      this.getparty();
+      this.getsuppliers();
     } catch (error: any) {
-      alert(error?.error?.message || 'Something Went Wrong');
+      this.notify.error(error?.error?.message || 'Something Went Wrong');
     }
   }
 
-  onRowInserting(e: any){
-    const grid = e.component;
 
+ onRowInserting(e: any) {
     e.cancel = (async () => {
       try {
         if (this.proofFile) {
-        const up: any = await firstValueFrom(this.pay.uploadproof(this.proofFile));
-        e.data.proofImage = up.fileName;
-      }
-        await firstValueFrom(this.pay.postpay(e.data));
+          const up: any = await firstValueFrom(this.pay.uploadproof(this.proofFile));
+          e.data.proofImage = up.fileName;
+        }
+        const res: any = await firstValueFrom(this.pay.postpay(e.data));
+        this.notify.success(res?.message || 'Payment Added Successfully'); 
         await this.getallpay();
+        this.getparty();     
+        this.getsuppliers();
         this.proofFile = null;
-       return false; 
+        return false; 
       } catch (error: any) {
-        alert(error?.error?.message || 'Failed To Add Payment');
+        this.notify.error(error?.error?.message || 'Failed To Add Payment');
+        return true;
       }
-      return true;
     })();
   }
 
@@ -170,7 +179,7 @@ async getcashsales(){
     const res: any= await firstValueFrom(this.pos.getsales());
   this.sales.set([...res]); 
   } catch (error: any) {
-    alert(error?.error?.message || 'Could Not Load Bills');
+    this.notify.error(error?.error?.message || 'Could Not Load Bills');
   }
   
 } 

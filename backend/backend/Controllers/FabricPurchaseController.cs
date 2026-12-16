@@ -102,15 +102,19 @@ namespace backend.Controllers
 
 
 		[HttpGet("GET")]
-		public async Task<IActionResult> GetAll()
+		public async Task<IActionResult> GetAll([FromQuery] string status = "active")
 		{
 			try {
-				var list = await _context.FabricPurchases
-				.AsNoTracking()
+				var query = _context.FabricPurchases.AsNoTracking();
+				if (status == "active") query = query.Where(p => p.IsActive);
+				else if (status == "deactive") query = query.Where(p => !p.IsActive);
+
+				var list = await query
 				.OrderByDescending(p => p.Id)
 						.Select(p => new
 						{
 							p.Id,
+							p.IsActive,
 							p.SupplierId,
 							p.UomId,
 							SupplierName = p.Supplier!.Name,
@@ -129,7 +133,10 @@ namespace backend.Controllers
 								i.Size,
 								i.Quantity,
 								i.PurchaseRate,
-								i.SaleRate
+								i.SaleRate,
+								Remaining = i.Quantity - (_context.SaleItems
+								.Where(s => s.FabricPurchaseItemId == i.Id)
+								.Sum(s => (decimal?)s.Quantity) ?? 0)
 							}).ToList()
 						})
 						.ToListAsync();
@@ -258,6 +265,54 @@ namespace backend.Controllers
 			catch(Exception){
 				return StatusCode(500, new { message = "Something Went Wrong" });
 			}
+		}
+
+		[HttpPut("Deactivate/{id}")]
+		public async Task<IActionResult> Deactivate(int id){
+		
+		try {
+			var purchase = await _context.FabricPurchases.Include(p => p.Items).FirstOrDefaultAsync(p => p.Id == id);
+				if (purchase == null)
+					return NotFound(new { message = "Fabric Not Found" });
+
+				var itemsIds = purchase.Items.Select(i => i.Id).ToList();
+				var soldMap = await _context.SaleItems
+				.Where(s => itemsIds.Contains(s.FabricPurchaseItemId))
+				.GroupBy(s => s.FabricPurchaseItemId)
+				.Select(g => new { Id = g.Key, Sold = g.Sum(x => x.Quantity) })
+				.ToDictionaryAsync(x => x.Id, x => x.Sold);
+
+				var left = purchase.Items.FirstOrDefault(i => i.Quantity - soldMap.GetValueOrDefault(i.Id) > 0);
+				if (left != null)
+					return BadRequest(new { message = $"{left.Colour} Still Has Stock: {left.Quantity - soldMap.GetValueOrDefault(left.Id)}" });
+
+				purchase.IsActive = false;
+				await _context.SaveChangesAsync();
+				return Ok(new { message = "Fabric Deactivated" });
+			}
+			catch (Exception)
+			{
+				return StatusCode(500, new { message = "Something Went Wrong" });
+			}
+		}
+
+		[HttpPut("Activate/{id}")]
+
+		public async Task<IActionResult> Activate(int id){
+		
+		try{
+				var purchase = await _context.FabricPurchases.FindAsync(id);
+				if (purchase == null) return NotFound(new { message = "Fabric Not Found" });
+
+				purchase.IsActive = true;
+				await _context.SaveChangesAsync();
+				return Ok(new { message = "Fabric Activated" });
+			}
+			catch (Exception)
+			{
+				return StatusCode(500, new { message = "Something Went Wrong" });
+			}
+
 		}
 	}
 }

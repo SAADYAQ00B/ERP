@@ -4,8 +4,11 @@ import { Workbook } from 'devextreme-exceljs-fork';
 import { saveAs } from 'file-saver';
 import { jsPDF } from 'jspdf';
 
+export const rs = (n: number) => 'Rs. ' + (n ?? 0).toLocaleString();
+export const dateRange = (from: string | null, to: string | null) => `${from ?? 'start'} to ${to ?? 'latest'}`;
 export function exportGrid(e: any, name: string, info: string[] = []) {
   e.cancel = true;
+  name = name.replace(/ /g, '_');
   if (e.format === 'xlsx') {
     const workbook = new Workbook();
     const worksheet = workbook.addWorksheet(name);

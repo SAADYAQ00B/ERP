@@ -15,5 +15,6 @@ namespace backend.Data
 	public DbSet<Sale> Sales { get; set; }
 	public DbSet<SaleItem> SaleItems { get; set; }
 	public DbSet<Payment> Payments{ get; set; }
+	public DbSet<Expense> Expenses { get; set; } 
 	}
 }

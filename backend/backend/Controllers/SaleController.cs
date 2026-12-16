@@ -166,6 +166,7 @@ namespace backend.Controllers
 				.Select(s => new
 				{
 					s.Id,
+					s.PartyId,
 					s.CustomerName,
 					s.PaymentType,
 					s.Date,
@@ -180,6 +181,7 @@ namespace backend.Controllers
 				{
 					s.Id,
 					BillNo = $"INV-{s.Id:D4}",
+					s.PartyId,
 					s.CustomerName,
 					s.PaymentType,
 					s.Date,
@@ -328,7 +330,7 @@ namespace backend.Controllers
 				if (dto.Items.GroupBy(i => i.FabricPurchaseItemId).Any(g => g.Count() > 1))
 					return BadRequest(new { message = "Same Item Is Added More Than Once" });
 
-				// ---------- NAYA 1: purana bill load ----------
+			
 				var sale = await _context.Sales
 					.Include(s => s.Items)
 					.FirstOrDefaultAsync(s => s.Id == id);
@@ -336,7 +338,7 @@ namespace backend.Controllers
 				if (sale == null)
 					return NotFound(new { message = "Bill Not Found" });
 
-				// ---------- Stock check ----------
+			
 				var ids = dto.Items.Select(i => i.FabricPurchaseItemId).ToList();
 
 				var stockRows = await _context.FabricPurchaseItems
@@ -347,7 +349,7 @@ namespace backend.Controllers
 				if (stockRows.Count != ids.Count)
 					return BadRequest(new { message = "One Or More Items Are Invalid" });
 
-				// ---------- NAYA 2: apni purani rows bahar (s.SaleId != id) ----------
+		
 				var soldMap = await _context.SaleItems
 					.Where(s => ids.Contains(s.FabricPurchaseItemId) && s.SaleId != id)
 					.GroupBy(s => s.FabricPurchaseItemId)
@@ -367,7 +369,7 @@ namespace backend.Controllers
 						});
 				}
 
-				// ---------- Totals ----------
+				
 				decimal subTotal = dto.Items.Sum(i => i.Quantity * i.SaleRate);
 
 				if (dto.Discount > subTotal)
@@ -375,7 +377,7 @@ namespace backend.Controllers
 
 				decimal total = subTotal - dto.Discount;
 
-				// ---------- NAYA 3a: purana udhaar wapas (header badalne SE PEHLE) ----------
+		
 				if (sale.PartyId.HasValue)
 				{
 					var oldParty = await _context.Parties
@@ -385,7 +387,7 @@ namespace backend.Controllers
 						oldParty.OpeningBalance -= (sale.TotalAmount - sale.PaidAmount);
 				}
 
-				// ---------- NAYA 3b: naya cash / credit ----------
+				
 				string customerName;
 				decimal paid;
 				int? partyId = null;
@@ -418,7 +420,7 @@ namespace backend.Controllers
 						: dto.CustomerName.Trim();
 				}
 
-				// ---------- NAYA 4: header badlo, rows replace ----------
+				
 				sale.PaymentType = dto.PaymentType;
 				sale.PartyId = partyId;
 				sale.CustomerName = customerName;
@@ -426,7 +428,7 @@ namespace backend.Controllers
 				sale.Discount = dto.Discount;
 				sale.TotalAmount = total;
 				sale.PaidAmount = paid;
-				// sale.Date ko nahi chhedna
+			
 
 				_context.RemoveRange(sale.Items);
 				sale.Items = dto.Items.Select(i => new SaleItem

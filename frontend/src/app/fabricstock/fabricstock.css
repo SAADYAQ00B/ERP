@@ -6,8 +6,12 @@
 }
 
 .page-header {
-    margin-bottom: 25px;
+  margin-bottom: 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
 }
+
 .page-header h3 {
     margin: 0;
     color: #1f2937;
@@ -20,4 +24,37 @@
     padding: 0;
     color: #6b7280;
     font-size: 14px;
+}
+.detail-wrap { width: 100%; }
+
+.dx-datagrid .out-row > td { background: #fdecec !important; }
+
+.um-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  background: #fff;
+  border: 1px solid #e3e8ee;
+  border-radius: 12px;
+  color: #0f2a21;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.um-link:hover {
+  border-color: #0f2a21;
+  background: #f3f7f4;
+}
+
+.um-link svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }

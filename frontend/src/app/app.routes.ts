@@ -10,10 +10,12 @@ import { SupplierReport } from './reports/supplier-report/supplier-report';
 import { PartyReport } from './reports/party-report/party-report';
 import { SalesReport } from './reports/sales-report/sales-report';
 import { StockReport } from './reports/stock-report/stock-report';
+import { Expense } from './expense/expense';
+import { Dashboard } from './dashboard/dashboard';
 
 export const routes: Routes = [
 
-    
+     {path: '', component:Dashboard},
     {path:'um', component:Uoms},
     {path: 'supplier', component:Supp},
     {path: 'parties', component:Part},
@@ -21,8 +23,10 @@ export const routes: Routes = [
     {path: 'pos', component:Pos},
     {path: 'billrecord', component: Billingrecords},
     {path: 'payment', component:Payment},
-        {path: 'reports/suppliers', component: SupplierReport},
+    {path: 'reports/suppliers', component: SupplierReport},
     {path: 'reports/parties', component: PartyReport},
     {path: 'reports/sales', component: SalesReport},
-    {path: 'reports/stock', component: StockReport}
+    {path: 'reports/stock', component: StockReport},
+    {path: 'expense', component: Expense},
+    {path: 'dashboard', component:Dashboard}
 ];

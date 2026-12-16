@@ -1,9 +1,11 @@
-import { Component, OnInit ,signal} from '@angular/core';
+import { Component, OnInit, signal, computed } from '@angular/core';
+import { Reportservice } from '../reportservice';
 import { Posservice } from '../posservice';
 import { DxDataGridModule } from 'devextreme-angular';
 import { firstValueFrom } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { NotifyService } from '../notifyservice';
 @Component({
   selector: 'app-billingrecords',
   imports: [DxDataGridModule, CommonModule],
@@ -11,22 +13,38 @@ import { Router } from '@angular/router';
   styleUrl: './billingrecords.css',
 })
 export class Billingrecords implements OnInit{
-constructor(private pos: Posservice, private router: Router) {}
+constructor(private pos: Posservice, private router: Router, private notify: NotifyService,
+            private report: Reportservice) {}
 
   sales = signal<any[]>([]);
   printData = signal<any>(null);
+
+
+  summary = signal<any>({});
+
+cards = computed(() => {
+  const s = this.summary();
+  const note = (n: number) => s.grossSales ? `${Math.round(n / s.grossSales * 100)}% of total sales` : '';
+  return [
+    { label: 'GROSS SALES', value: s.grossSales, prefix: 'Rs. ', note: '' },
+    { label: 'CASH RECEIVED', value: s.cashReceived, prefix: 'Rs. ', note: note(s.cashReceived) },
+    { label: 'CREDIT SALES', value: s.creditSales, prefix: 'Rs. ', note: note(s.creditSales) },
+    { label: 'TOTAL BILLS', value: s.totalBills, prefix: '', note: '' }
+  ];
+});
+
 
   ngOnInit() {
     this.getallsales();
   }
 
-async getallsales()
-{
+async getallsales() {
   try {
-    const res : any = await firstValueFrom(this.pos.getsales());
-    this.sales.set([...res])
-  } catch (error:any) {
-        alert(error?.error?.message || 'Could Not Load Bills');
+    const res: any = await firstValueFrom(this.report.getsalesreports());
+    this.sales.set([...res.bills]);
+    this.summary.set(res.summary);
+  } catch (error: any) {
+    this.notify.error(error?.error?.message || 'Could Not Load Bills');
   }
 }
 
@@ -53,7 +71,7 @@ async printBill(id: number) {
 
     setTimeout(() => window.print(), 150);
   } catch (error: any) {
-    alert(error?.error?.message || 'Could Not Print Bill');
+    this.notify.error(error?.error?.message || 'Could Not Print Bill');
   }
 }
 
@@ -61,10 +79,10 @@ onRowRemoving(e: any) {
   e.cancel = (async () => {
     try {
       const res: any = await firstValueFrom(this.pos.deletesale(e.key));
-      alert(res?.message || 'Bill Deleted Successfully');
+      this.notify.success(res?.message || 'Bill Deleted Successfully');
       await this.getallsales();
     } catch (error: any) {
-      alert(error?.error?.message || 'Could Not Delete Bill');
+      this.notify.error(error?.error?.message || 'Could Not Delete Bill');
     }
     return true;
   })();

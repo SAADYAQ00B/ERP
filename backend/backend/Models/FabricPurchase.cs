@@ -10,9 +10,10 @@
 	public string FabricName { get; set; } = "";
 	public string Category { get; set; } = "";
 	public decimal TotalAmount { get; set; }
-		public string? Type { get; set; }
+	public string? Type { get; set; }
 	public DateTime PurcahseDate { get; set; } = DateTime.Now;
-	 public List<FabricPurchaseItem> Items { get; set; } = new();
+	public bool IsActive { get; set; } = true;
+	public List<FabricPurchaseItem> Items { get; set; } = new();
 	}
 	public class FabricPurchaseItem
 	{

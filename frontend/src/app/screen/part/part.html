@@ -4,6 +4,21 @@
     <p>Manage your Parties Details and Add here</p>
 </div>
 
+<div class="report-page">
+  <div class="cards">
+    @for (c of cards(); track c.label) {
+      <div class="card">
+        <span>{{ c.label }}</span>
+        <h2>{{ c.prefix }}{{ c.value | number }}</h2>
+      </div>
+    }
+  </div>
+
+  <div class="filter-bar" style="margin-top:16px">
+    <dx-select-box [items]="statusOptions" [value]="status()" valueExpr="id" displayExpr="text"
+      [width]="170" (onValueChanged)="onStatusChange($event)"></dx-select-box>
+  </div>
+</div>
 
 <dx-data-grid
 [dataSource]="gridData()"
@@ -14,22 +29,13 @@ keyExpr="id"
 (onRowInserting)="onGridAdding($event)"
 (onRowUpdating)="onGridEditing($event)"
 (onEditorPreparing)="onEditorPreparing($event)"
-(onExporting)="onExporting($event)"
 >
-   <dxo-data-grid-export
-        [enabled]="true"
-        [formats]="['xlsx', 'pdf']"
-    ></dxo-data-grid-export>
 
 <dxo-editing
 mode="popup"
 [allowAdding]="true"
 [allowUpdating]="true"
-
 >
-
-
-
    <dxo-popup
    title="Parties Configuration"
    [showTitle]="true"
@@ -53,18 +59,16 @@ mode="popup"
     [width]="250" 
     placeholder="Search ...">
   </dxo-search-panel>
- <dxo-toolbar>
- 
+
+<dxo-toolbar>
     <dxi-item 
       name="addRowButton" 
       location="after" 
       showText="always"
       [options]="{ text: 'Add Party', icon: 'add' }"
     ></dxi-item>
-    
-    <dxi-item name="exportButton" location="after"></dxi-item>
     <dxi-item name="searchPanel" location="after"></dxi-item>
-  </dxo-toolbar>
+</dxo-toolbar>
 
 <dxi-column dataField="name" caption="Name">
     <dxi-validation-rule type="required" message="Name is Required"></dxi-validation-rule>
@@ -77,4 +81,11 @@ mode="popup"
 <dxi-validation-rule type="range" [min]="0" message="Balance cannot be negative"></dxi-validation-rule>
 </dxi-column>
 
+<dxi-column type="buttons" [width]="90">
+  <dxi-button name="edit" [visible]="isActiveRow"></dxi-button>
+  <dxi-button hint="Deactivate" icon="lock" [visible]="canDeactivate" [onClick]="onDeactivate"></dxi-button>
+  <dxi-button hint="Activate" icon="unlock" [visible]="isInactiveRow" [onClick]="onActivate"></dxi-button>
+</dxi-column>
+
 </dx-data-grid>
+</div>

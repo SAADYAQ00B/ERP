@@ -1,0 +1,163 @@
+<div class="container dash-page">
+
+  <div class="dash-head">
+    <div>
+      <h3>Dashboard</h3>
+      <p>Your business at a glance</p>
+    </div>
+    <dx-select-box [items]="periodItems" displayExpr="text" valueExpr="id" [width]="150"
+      [value]="period()" (valueChange)="onPeriod($event)"></dx-select-box>
+  </div>
+
+  <!-- ===== Summary cards ===== -->
+  <section class="dash-kpis">
+    @for (c of cards(); track c.label) {
+      <article class="dash-card dash-kpi">
+        <div [class]="'dash-icon tone-' + c.tone">
+          @switch (c.icon) {
+            @case ('trend') {
+              <svg viewBox="0 0 24 24"><path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/></svg>
+            }
+            @case ('wallet') {
+              <svg viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+            }
+            @case ('users') {
+              <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            }
+            @default {
+              <svg viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+            }
+          }
+        </div>
+        <div class="dash-kpi-label">{{ c.label }}</div>
+        <div class="dash-kpi-value">Rs. {{ money(c.value) }}</div>
+        <div class="dash-kpi-sub">{{ c.sub }}</div>
+      </article>
+    }
+  </section>
+
+  <!-- ===== Sales trend + Payment split ===== -->
+  <section class="dash-row dash-row-wide">
+    <article class="dash-card">
+      <h4>Sales trend</h4>
+      <p class="dash-sub">Cash and credit sales, {{ periodLabel() }}</p>
+
+      <dx-chart [dataSource]="trend()">
+        <dxi-series argumentField="day" valueField="cash" name="Cash" type="spline" color="#17402f" [width]="2">
+          <dxo-point [visible]="false"></dxo-point>
+        </dxi-series>
+        <dxi-series argumentField="day" valueField="credit" name="Credit (dotted)" type="spline" color="#84a600" [width]="2" dashStyle="dot">
+          <dxo-point [visible]="false"></dxo-point>
+        </dxi-series>
+        <dxi-value-axis>
+          <dxo-label [customizeText]="axisLabel"></dxo-label>
+        </dxi-value-axis>
+        <dxo-legend verticalAlignment="top" horizontalAlignment="right"></dxo-legend>
+        <dxo-tooltip [enabled]="true" [shared]="true" format="#,##0"></dxo-tooltip>
+      </dx-chart>
+    </article>
+
+    <article class="dash-card">
+      <h4>Payment split</h4>
+      <p class="dash-sub">Cash versus credit</p>
+
+      <div class="dash-donut-wrap">
+        <div class="dash-donut" [style.--cash]="cashPct() + '%'">
+          <div class="dash-donut-hole">
+            <strong>{{ sales().summary.totalBills ?? 0 }}</strong>
+            <span>total bills</span>
+          </div>
+        </div>
+        <ul class="dash-legend">
+          <li><span><i class="dot dot-dark"></i>Cash</span><b>{{ cashPct() }}%</b></li>
+          <li><span><i class="dot dot-lime"></i>Credit</span><b>{{ creditPct() }}%</b></li>
+        </ul>
+      </div>
+    </article>
+  </section>
+
+  <!-- ===== Sales and expenses + Top fabrics ===== -->
+  <section class="dash-row">
+    <article class="dash-card">
+      <h4>Sales and expenses</h4>
+      <p class="dash-sub">Last 6 months</p>
+
+      <dx-chart [dataSource]="monthly()">
+        <dxi-series argumentField="month" valueField="sales" name="Sales" type="bar" color="#17402f" [barWidth]="12"></dxi-series>
+        <dxi-series argumentField="month" valueField="expenses" name="Expenses" type="bar" color="#f47230" [barWidth]="12"></dxi-series>
+        <dxi-value-axis>
+          <dxo-label [customizeText]="axisLabel"></dxo-label>
+        </dxi-value-axis>
+        <dxo-legend verticalAlignment="top" horizontalAlignment="right"></dxo-legend>
+        <dxo-tooltip [enabled]="true" [shared]="true" format="#,##0"></dxo-tooltip>
+      </dx-chart>
+    </article>
+
+    <article class="dash-card">
+      <h4>Top selling fabrics</h4>
+      <p class="dash-sub">By sales, {{ periodLabel() }}</p>
+
+      <ul class="dash-rank">
+        @for (f of topFabrics(); track $index) {
+          <li>
+            <div class="dash-rank-row">
+              <span class="no">{{ $index + 1 | number:'2.0-0' }}</span>
+              <span class="name">{{ f.name }}</span>
+              <span class="amt">Rs. {{ money(f.amount) }}</span>
+            </div>
+            <div class="dash-bar"><i [style.width.%]="f.pct"></i></div>
+          </li>
+        } @empty {
+          <li class="dash-empty">No sales in this period.</li>
+        }
+      </ul>
+    </article>
+  </section>
+
+  <!-- ===== Low stock + Recent payments ===== -->
+  <section class="dash-row">
+    <article class="dash-card">
+      <h4>Low stock</h4>
+      <p class="dash-sub">Finished or 50 and below</p>
+
+      <ul class="dash-list">
+        @for (i of lowStock(); track $index) {
+          <li>
+            <div class="grow">
+              <div class="t">{{ i.name }}</div>
+              <div class="s">{{ i.colour }}</div>
+            </div>
+            @if (i.out) {
+              <span class="chip chip-red">Sold out</span>
+            } @else {
+              <span class="chip chip-amber">{{ i.left | number:'1.0-2' }} {{ i.unit }} left</span>
+            }
+          </li>
+        } @empty {
+          <li class="dash-empty">Nothing is running low.</li>
+        }
+      </ul>
+    </article>
+
+    <article class="dash-card">
+      <h4>Recent payments</h4>
+      <p class="dash-sub">Money in and out</p>
+
+      <ul class="dash-list">
+        @for (p of recent(); track $index) {
+          <li>
+            <div [class]="'pay-tile ' + (p.income ? 'in' : 'out')">{{ p.income ? '↓' : '↑' }}</div>
+            <div class="grow">
+              <div class="t">{{ p.name }}</div>
+              <div class="s">{{ p.method }}</div>
+            </div>
+            <span [class]="'pay-amt ' + (p.income ? 'in' : 'out')">{{ p.income ? '+' : '−' }} {{ money(p.amount) }}</span>
+          </li>
+        } @empty {
+          <li class="dash-empty">No payments yet.</li>
+        }
+      </ul>
+    </article>
+  </section>
+
+</div>

@@ -12,12 +12,20 @@ export class Partyservice {
     return this.http.post(`${environment.apiUrl}/Parties/POST`, data)
   }
 
-  getparty(){
-    return this.http.get(`${environment.apiUrl}/Parties/GET`)
-  }
+getparty(status: string = 'active') {
+  return this.http.get(`${environment.apiUrl}/Parties/GET`, { params: { status } });
+}
 
   editparty(data:any){
     return this.http.put(`${environment.apiUrl}/Parties/Edit`,data)
   }
+
+  deactivateparty(id: number) {
+     return this.http.put(`${environment.apiUrl}/Parties/Deactivate/${id}`, {}); 
+    }
+
+  activateparty(id: number) { 
+     return this.http.put(`${environment.apiUrl}/Parties/Activate/${id}`, {}); 
+}
 
 }

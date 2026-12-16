@@ -12,17 +12,20 @@ postsupp(data:any){
   return this.http.post(`${environment.apiUrl}/Supplier/POST`, data)
 }
 
-getsupp(){
-  return this.http.get(`${environment.apiUrl}/Supplier/GET`)
+getsupp(status: string = 'active') {
+  return this.http.get(`${environment.apiUrl}/Supplier/GET`, { params: { status } });
 }
 
 editsupp(data:any){
   return this.http.put(`${environment.apiUrl}/Supplier/Edit`, data)
 }
 
-// searchsupp(keyword : string)
-// {
-//   return this.http.get(`${environment.apiUrl}/Supplier/Search?keyword=${keyword}`)
-// }
+deactivatesupp(id: number) { 
+  return this.http.put(`${environment.apiUrl}/Supplier/Deactivate/${id}`, {}); 
+}
+activatesupp(id: number) {
+   return this.http.put(`${environment.apiUrl}/Supplier/Activate/${id}`, {}); 
+  }
+
 
 }

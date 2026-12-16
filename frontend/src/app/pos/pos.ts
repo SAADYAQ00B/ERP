@@ -7,7 +7,7 @@ import { Supplierservice } from '../supplierservice';
 import { DataSource } from 'devextreme/common/data';
 import { Partyservice } from '../partyservice';
 import { ActivatedRoute, Router } from '@angular/router';
-
+import { NotifyService } from '../notifyservice';
 
 @Component({
   selector: 'app-pos',
@@ -17,7 +17,7 @@ import { ActivatedRoute, Router } from '@angular/router';
   styleUrl: './pos.css',
 })
 export class Pos implements OnInit {
-  constructor(private pos: Posservice, private supp: Supplierservice , private party:Partyservice, private route: ActivatedRoute, private router: Router) {}
+  constructor(private pos: Posservice, private supp: Supplierservice ,private notify: NotifyService,  private party:Partyservice, private route: ActivatedRoute, private router: Router) {}
 
   products = signal<any>(null);
   suppliers = signal<any[]>([]);
@@ -48,7 +48,7 @@ printData = signal<any>(null);
     const res:any = await firstValueFrom(this.supp.getsupp());
     this.suppliers.set([...res]);
   } catch(error:any){
-    alert(error?.error?.message || 'Could Not Load Suppliers');
+    this.notify.error(error?.error?.message || 'Could Not Load Suppliers');
   }
 }
 
@@ -57,7 +57,7 @@ async getparty(){
     const res:any = await firstValueFrom(this.party.getparty());
     this.parties.set([...res]);
   } catch(error:any){
-    alert(error?.error?.message || 'Could Not Load Parties');
+   this.notify.error(error?.error?.message || 'Could Not Load Parties');
   }
 }
   
@@ -67,7 +67,7 @@ async getparty(){
       const res: any = await firstValueFrom(this.pos.getproduct(supplierId));
       this.products.set(new DataSource({store: res, group: 'fabricName'}));
     } catch (error:any) {
-      alert(error?.error?.message || 'Something Went Wrong');
+       this.notify.error(error?.error?.message || 'Something Went Wrong');
     }
   }
 
@@ -110,11 +110,11 @@ async getparty(){
 
 async saveBill(print = false) {
   if (this.items().length === 0) {
-    alert('Add at least one item');
+     this.notify.error('Add at least one item');
     return;
   }
   if (this.paymentType === 'Credit' && !this.partyId) {
-    alert('Select a party for credit bill');
+     this.notify.error('Select a party for credit bill');
     return;
   }
 
@@ -153,7 +153,7 @@ async saveBill(print = false) {
       remaining: credit? this.remaining() : 0
     });
    } else{
-      alert(`${res.message} (${res.billNo})`);
+      this.notify.success(`${res.message} (${res.billNo})`);
    }
 
     
@@ -171,7 +171,7 @@ async saveBill(print = false) {
   this.finishEdit();
 }
   } catch (error: any) {
-    alert(error?.error?.message || 'Something Went Wrong');
+     this.notify.error(error?.error?.message || 'Something Went Wrong');
   }
 }
 
@@ -214,7 +214,7 @@ async loadBillForEdit(id: number) {
       available: r.available
     })));
   } catch (error: any) {
-    alert(error?.error?.message || 'Could Not Load Bill');
+     this.notify.error(error?.error?.message || 'Could Not Load Bill');
   }
 }
 
