@@ -77,6 +77,12 @@ onInitNewRow() {
   this.colourItems = [];
 }
 
+onEditorPreparing(e: any) {
+  if (e.parentType === 'dataRow' && e.dataField === 'supplierId') {
+    const current = e.row?.data?.supplierId;
+    e.editorOptions.dataSource = this.suppliers().filter(s => s.isActive || s.id === current);
+  }
+}
 
 async deactivate(row: any) {
   if (!confirm(`"${row.fabricName}" Deactivate ?`)) return;
@@ -113,7 +119,7 @@ async activate(row: any) {
 
   async loadSuppliers() {
     try {
-      const res: any = await firstValueFrom(this.supplier.getsupp());
+      const res: any = await firstValueFrom(this.supplier.getsupp('all'));
       this.suppliers.set([...res]);
     } catch (error: any) {
       this.notify.error(error?.error?.message || 'Could not load suppliers');
@@ -202,6 +208,7 @@ async activate(row: any) {
           totalAmount: merged.totalAmount || 0,
           type: merged.type?.trim(),
           items: rows.map((i: any) => ({
+             id: i.id ?? null,
             colour: i.colour,
             quantity: i.quantity || 0,
             size: i.size?.trim() || null,

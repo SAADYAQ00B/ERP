@@ -644,3 +644,25 @@ textarea {
 /* Khatam (sold-out) rows laal: Stock screen aur Stock report dono me */
 .dx-datagrid .out-row > td { background: #fdecec !important; }
 
+
+  .inv-sign { display: flex; justify-content: space-between; margin-top: 24mm; }
+  .inv-sign span {
+    width: 55mm;
+    padding-top: 2mm;
+    border-top: 1px dashed #666;
+    text-align: center;
+    font-size: 11px;
+    color: #444;
+  }
+  
+
+  /* poori app mein scrollbar chhupao, scroll chalta rahega */
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}

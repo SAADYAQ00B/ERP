@@ -1,6 +1,6 @@
-import { Component, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
-
+import { Component, signal, inject } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { Authservice } from '../../authservice';
 @Component({
   selector: 'app-sidebar',
   imports: [RouterLink, RouterLinkActive],
@@ -27,4 +27,13 @@ toggleReports() {
   }
   this.reportsOpen.update(v => !v);
 }
+
+private auth = inject(Authservice);
+private router = inject(Router);
+
+async logout() {
+  await this.auth.logout();
+  this.router.navigate(['/login']);
+}
+
 }

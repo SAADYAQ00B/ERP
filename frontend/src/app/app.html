@@ -1,7 +1,9 @@
 <app-loader />
 
 <div class="layout">
+  @if (auth.user()) {
   <app-sidebar />
+}
   <main class="content">
     <router-outlet />
   </main>

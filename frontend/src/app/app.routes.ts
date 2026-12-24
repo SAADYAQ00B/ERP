@@ -12,10 +12,18 @@ import { SalesReport } from './reports/sales-report/sales-report';
 import { StockReport } from './reports/stock-report/stock-report';
 import { Expense } from './expense/expense';
 import { Dashboard } from './dashboard/dashboard';
+import { Login } from './login/login';
+import { authGuard } from './auth.guard';
+import { ChangePassword } from './change-password/change-password';
 
 export const routes: Routes = [
-
-     {path: '', component:Dashboard},
+  { path: 'login', component: Login },
+  {
+    path: '',
+    canActivate: [authGuard],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+          {path: '', component:Dashboard},
     {path:'um', component:Uoms},
     {path: 'supplier', component:Supp},
     {path: 'parties', component:Part},
@@ -28,5 +36,9 @@ export const routes: Routes = [
     {path: 'reports/sales', component: SalesReport},
     {path: 'reports/stock', component: StockReport},
     {path: 'expense', component: Expense},
-    {path: 'dashboard', component:Dashboard}
+    { path: 'change-password', component: ChangePassword },
+    {path: 'dashboard', component:Dashboard}  
+    ]  
+  },
+  { path: '**', redirectTo: '' }
 ];

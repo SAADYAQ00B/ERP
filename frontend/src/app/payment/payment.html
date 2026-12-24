@@ -134,9 +134,10 @@ keyExpr="id"
       }
     </div>
 
-    <div *dxTemplate="let cell of 'actionTemplate'">
-      <button class="rev-btn" (click)="reversepay(cell.data.id)"> ↩</button>
-    </div>
+   <div *dxTemplate="let cell of 'actionTemplate'">
+  <button class="rev-btn" title="Print slip" (click)="printSlip(cell.data.id)"><i class="dx-icon dx-icon-print"></i></button>
+  <button class="rev-btn" title="Reverse" (click)="reversepay(cell.data.id)"> ↩</button>
+</div>
 
     <div *dxTemplate="let data of 'filterTemplate'">
   <dx-select-box
@@ -154,5 +155,49 @@ keyExpr="id"
 </div>
 
   </dx-data-grid>
+
+  @if (slip(); as s) {
+  <div class="print-area">
+    <div class="inv-shapes"></div>
+
+    <div class="inv-page">
+      <app-print-brand />
+
+      <h1 class="inv-title">{{ s.title }}</h1>
+
+      <div class="inv-meta">
+        <div><b>Receipt No:</b><span>{{ s.no }}</span></div>
+        <div><b>Date:</b><span>{{ s.date | date:'dd MMM yyyy' }}</span></div>
+      </div>
+      <div class="inv-bill"><b>{{ s.label }}:</b><span>{{ s.name }}</span></div>
+
+      <table class="inv-table">
+        <tbody>
+          <tr><td>Method</td><td class="num">{{ s.method }}</td></tr>
+          @if (s.reference) { <tr><td>Reference</td><td class="num">{{ s.reference }}</td></tr> }
+          @if (s.note) { <tr><td>Note</td><td class="num">{{ s.note }}</td></tr> }
+        </tbody>
+      </table>
+
+      <div class="inv-totals">
+  <div class="inv-row inv-grand"><span>Amount</span><span>Rs {{ s.amount | number:'1.0-2' }}</span></div>
+
+  @if (s.balance != null) {
+    <div class="inv-row inv-due">
+      <span>{{ s.balance < 0 ? 'Advance' : 'Balance Due' }}</span>
+      <span>Rs {{ (s.balance < 0 ? -s.balance : s.balance) | number:'1.0-2' }}</span>
+    </div>
+  }
+</div>
+
+      <div class="inv-sign">
+        <span>Authorized Signature</span>
+        <span>Receiver's Signature</span>
+      </div>
+
+      <div class="inv-foot">This is a computer generated slip.</div>
+    </div>
+  </div>
+}
 
 </div>

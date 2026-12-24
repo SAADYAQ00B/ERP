@@ -45,7 +45,8 @@ namespace backend.Controllers
 					Method = dto.Method,
 					Reference = dto.Reference,
 					Note = dto.Note,
-					ProofImage = dto.ProofImage
+					ProofImage = dto.ProofImage,
+
 				};
 
 				if (dto.PartyId != null)
@@ -56,6 +57,7 @@ namespace backend.Controllers
 						return BadRequest(new { message = "Valid Party is Required" });
 
 					party.OpeningBalance -= dto.Amount;
+					payment.BalanceAfter = party.OpeningBalance;
 				}
 				else if (dto.SupplierId != null)
 				{
@@ -65,6 +67,8 @@ namespace backend.Controllers
 						return BadRequest(new { message = "Valid Supplier Is Required" });
 
 					supplier.OpeningBalance -= dto.Amount;
+					payment.BalanceAfter = supplier.OpeningBalance;
+
 				}
 				_context.Payments.Add(payment);
 				await _context.SaveChangesAsync();
@@ -134,7 +138,8 @@ namespace backend.Controllers
 				p.Reference,
 				p.Note,
 				p.ProofImage,
-				PaymentType = p.PartyId != null ? "Received From Party" : "Paid To Supplier"
+					p.BalanceAfter,
+					PaymentType = p.PartyId != null ? "Received From Party" : "Paid To Supplier"
 				})
 				
 				.ToListAsync();

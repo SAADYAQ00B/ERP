@@ -12,7 +12,8 @@
 		public string Method { get; set; } = "";
 		public string? Reference { get; set;}
 		public string? ProofImage { get; set; }
-		public string? Note { get; set; } 
+		public string? Note { get; set; }
+		public decimal? BalanceAfter { get; set; }
 	}
 
 	public class PaymentDto

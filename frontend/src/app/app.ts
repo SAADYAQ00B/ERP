@@ -3,6 +3,8 @@ import { isPlatformBrowser } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { Sidebar } from './layout/sidebar/sidebar';
 import { Loader } from './loader/loader';
+import { inject } from '@angular/core';
+import { Authservice } from './authservice';
 
 @Component({
   selector: 'app-root',
@@ -11,6 +13,8 @@ import { Loader } from './loader/loader';
   styleUrl: './app.css'
 })
 export class App implements OnInit, OnDestroy {
+  
+  protected auth = inject(Authservice);
   
   protected readonly title = signal('frontend');
   private observer: MutationObserver | null = null;

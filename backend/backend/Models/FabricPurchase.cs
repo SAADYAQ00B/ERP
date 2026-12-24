@@ -42,6 +42,7 @@
 	}
 	public class FabricItemDto
 	{
+		public int? Id { get; set; }
 		public string Colour { get; set; } = "";
 		public decimal Quantity { get; set; }
 		public string? Size { get; set; } 

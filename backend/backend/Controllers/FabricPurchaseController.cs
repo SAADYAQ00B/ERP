@@ -225,16 +225,47 @@ namespace backend.Controllers
 				purchase.TotalAmount = dto.TotalAmount;
 				purchase.Type = dto.Type?.Trim();
 
-				_context.RemoveRange(purchase.Items);
+				var itemIds = purchase.Items.Select(i => i.Id).ToList();
+				var soldMap = await _context.SaleItems
+					.Where(s => itemIds.Contains(s.FabricPurchaseItemId))
+					.GroupBy(s => s.FabricPurchaseItemId)
+					.Select(g => new { Id = g.Key, Sold = g.Sum(x => x.Quantity) })
+					.ToDictionaryAsync(x => x.Id, x => x.Sold);
 
-				purchase.Items = dto.Items.Select(i => new FabricPurchaseItem
+				foreach (var old in purchase.Items.Where(o => !dto.Items.Any(n => n.Id == o.Id)).ToList())
 				{
-					Colour = i.Colour.Trim(),
-					Quantity = i.Quantity,
-					Size = i.Size?.Trim(),
-					PurchaseRate = i.PurchaseRate,
-					SaleRate = i.SaleRate
-				}).ToList();
+					if (soldMap.ContainsKey(old.Id))
+						return BadRequest(new { message = $"{old.Colour} Has Sales, So It Cannot Be Removed" });
+					_context.FabricPurchaseItems.Remove(old);
+				}
+
+				foreach (var n in dto.Items)
+				{
+					var existing = purchase.Items.FirstOrDefault(o => n.Id.HasValue && o.Id == n.Id.Value);
+
+					if (existing == null)
+					{
+						purchase.Items.Add(new FabricPurchaseItem
+						{
+							Colour = n.Colour.Trim(),
+							Quantity = n.Quantity,
+							Size = n.Size?.Trim(),
+							PurchaseRate = n.PurchaseRate,
+							SaleRate = n.SaleRate
+						});
+						continue;
+					}
+
+					var sold = soldMap.GetValueOrDefault(existing.Id);
+					if (n.Quantity < sold)
+						return BadRequest(new { message = $"{existing.Colour}: {sold} Already Sold, Quantity Cannot Be Less Than That" });
+
+					existing.Colour = n.Colour.Trim();
+					existing.Quantity = n.Quantity;
+					existing.Size = n.Size?.Trim();
+					existing.PurchaseRate = n.PurchaseRate;
+					existing.SaleRate = n.SaleRate;
+				}
 
 
 				await _context.SaveChangesAsync();

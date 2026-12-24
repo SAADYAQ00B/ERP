@@ -1,19 +1,31 @@
 using backend.Data;
 using Microsoft.EntityFrameworkCore;
+using backend.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authentication.Cookies;
 
 var builder = WebApplication.CreateBuilder(args);
-
-// Add services to the container.
 
 builder.Services.AddDbContext<appDb>(options =>
 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+	.AddCookie(options =>
+	{
+		options.Cookie.Name = "fabric_auth";
+		options.Cookie.HttpOnly = true;
+		options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+		options.Cookie.SameSite = SameSiteMode.Strict;
+		options.ExpireTimeSpan = TimeSpan.FromHours(8);
+		options.SlidingExpiration = true;
+		options.Events.OnRedirectToLogin = ctx => { ctx.Response.StatusCode = 401; return Task.CompletedTask; };
+		options.Events.OnRedirectToAccessDenied = ctx => { ctx.Response.StatusCode = 403; return Task.CompletedTask; };
+	});
+builder.Services.AddAuthorization();
 
 builder.Services.AddCors(options =>
 {
@@ -27,11 +39,22 @@ builder.Services.AddCors(options =>
 	});
 });
 
-
-
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+using (var scope = app.Services.CreateScope())
+{
+	var db = scope.ServiceProvider.GetRequiredService<appDb>();
+	var password = app.Configuration["Admin:Password"];
+
+	if (!db.Auths.Any() && !string.IsNullOrWhiteSpace(password))
+	{
+		var admin = new Auth { UserName = "admin" };
+		admin.PasswordHash = new PasswordHasher<Auth>().HashPassword(admin, password);
+		db.Auths.Add(admin);
+		db.SaveChanges();
+	}
+}
+
 if (app.Environment.IsDevelopment())
 {
 	app.UseSwagger();
@@ -43,6 +66,7 @@ app.UseStaticFiles();
 
 app.UseCors("AllowAngular");
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

@@ -1,16 +1,17 @@
 import { Component, OnInit, signal, computed } from '@angular/core';
 import { Payservice } from '../payservice';
 import { firstValueFrom } from 'rxjs';
-import { DecimalPipe } from '@angular/common';
+import { DecimalPipe, DatePipe  } from '@angular/common';
 import { DxDataGridModule, DxSelectBoxModule } from 'devextreme-angular';
 import { Supplierservice } from '../supplierservice';
 import { Partyservice } from '../partyservice';
 import { Posservice } from '../posservice';
 import { environment } from '../environment';
 import { NotifyService } from '../notifyservice';
+import { PrintBrand } from '../print-brand/print-brand';
 @Component({
   selector: 'app-payment',
-  imports: [ DxDataGridModule,DxSelectBoxModule, DecimalPipe],
+ imports: [DxDataGridModule, DxSelectBoxModule, DecimalPipe, DatePipe, PrintBrand],
   templateUrl: './payment.html',
   styleUrl: './payment.css',
 })
@@ -84,6 +85,33 @@ filteredData = computed(() => {
   return data;
 });
 
+slip = signal<any>(null);
+
+printSlip(id: number) {
+  const p = this.gridData().find((x: any) => x.id === id);
+  if (!p) return;
+  const received = p.partyId != null;
+
+  this.slip.set({
+    no: 'PMT-' + String(p.id).padStart(4, '0'),
+    title: received ? 'PAYMENT RECEIPT' : 'PAYMENT VOUCHER',
+    label: received ? 'Received from' : 'Paid to',
+    name: p.name,
+    date: p.paymentDate,
+    amount: p.amount,
+    method: p.method,
+    reference: p.reference,
+    note: p.note,
+    balance: p.balanceAfter
+  });
+
+  setTimeout(() => window.print(), 150);
+}
+
+async askPrint(id: number) {
+  if (await this.notify.confirm('Payment saved. Print the slip?')) this.printSlip(id);
+}
+
  proofFile: File | null = null;
 
 onProofPick(ev: any) {
@@ -156,6 +184,7 @@ async getparty(){
         this.getparty();     
         this.getsuppliers();
         this.proofFile = null;
+        this.askPrint(res.id);
         return false; 
       } catch (error: any) {
         this.notify.error(error?.error?.message || 'Failed To Add Payment');

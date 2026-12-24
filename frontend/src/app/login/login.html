@@ -1,0 +1,49 @@
+<div class="login-wrap">
+  <section class="intro">
+    <div class="brand">Mohsin and Brother's Fabric</div>
+
+    <div>
+      <h1>Welcome back to our Fabric Accounts</h1>
+      <p class="lead">All of Mohsin and Brother's Fabric accounts, from stock to billing, in one place.</p>
+
+      <ul>
+        <li><b>Stock</b><span>Remaining stock for every fabric and colour</span></li>
+        <li><b>Billing POS</b><span>Create bills quickly and print invoices</span></li>
+        <li><b>Suppliers &amp; Parties</b><span>Balances and account statements</span></li>
+        <li><b>Payments &amp; Expenses</b><span>Money in, money out and expenses</span></li>
+        <li><b>Reports</b><span>Sales, stock and account reports</span></li>
+      </ul>
+    </div>
+
+    <small>Fabric Manager</small>
+  </section>
+
+  <section class="form-side">
+    <div class="login-card">
+      <h2>Sign in</h2>
+      <p>Enter your username and password</p>
+
+      <label>Username</label>
+      <dx-text-box [(value)]="userName" placeholder="Enter username" valueChangeEvent="input"
+        [inputAttr]="{ autocomplete: 'username', 'aria-label': 'Username' }" (onEnterKey)="submit()"></dx-text-box>
+
+      <label>Password</label>
+      <div class="password">
+        <dx-text-box [(value)]="password" [mode]="showPassword() ? 'text' : 'password'"
+          placeholder="Enter password" valueChangeEvent="input"
+          [inputAttr]="{ autocomplete: 'current-password', 'aria-label': 'Password' }"
+          (onEnterKey)="submit()"></dx-text-box>
+        <button type="button" (click)="showPassword.set(!showPassword())">
+          {{ showPassword() ? 'Hide' : 'Show' }}
+        </button>
+      </div>
+
+      @if (error()) {
+        <div class="error" role="alert">{{ error() }}</div>
+      }
+
+      <dx-button [text]="loading() ? 'Signing in...' : 'Login'" type="default" width="100%" [height]="46"
+        [disabled]="loading()" (onClick)="submit()"></dx-button>
+    </div>
+  </section>
+</div>
