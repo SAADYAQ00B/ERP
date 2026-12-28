@@ -20,59 +20,52 @@ namespace backend.Controllers
 		[HttpPost("POST")]
 		public async Task<IActionResult> addPayment([FromBody] PaymentDto dto)
 		{
-			try {
-				if (dto == null)
-				{
-					return BadRequest(new { message = "Invalid Data" });
-				}
-				if ((dto.PartyId == null && dto.SupplierId == null) ||
-				(dto.PartyId != null && dto.SupplierId != null))
-				{
-					return BadRequest(new { message = "Please Select Either Party or Supplier" });
-				}
+			try
+			{
+				if (dto == null) return BadRequest(new { message = "Invalid Data" });
 
-				if (dto.Amount <= 0)
-				{
-					return BadRequest(new { message = "Amount Must Be Greater Than 0" });
-				}
+				if (new[] { dto.PartyId, dto.SupplierId, dto.FabricSupplierId }.Count(x => x != null) != 1)
+					return BadRequest(new { message = "Please Select Only One: Party, Supplier or Fabric Supplier" });
+
+				if (dto.Amount <= 0) return BadRequest(new { message = "Amount Must Be Greater Than 0" });
 
 				var payment = new Payment
 				{
 					PartyId = dto.PartyId,
 					SupplierId = dto.SupplierId,
+					FabricSupplierId = dto.FabricSupplierId,
 					Amount = dto.Amount,
 					PaymentDate = dto.PaymentDate,
 					Method = dto.Method,
 					Reference = dto.Reference,
 					Note = dto.Note,
-					ProofImage = dto.ProofImage,
-
+					ProofImage = dto.ProofImage
 				};
 
 				if (dto.PartyId != null)
 				{
-					var party = await _context.Parties.FirstOrDefaultAsync(p => p.Id == dto.PartyId);
-
-					if (party == null)
-						return BadRequest(new { message = "Valid Party is Required" });
-
+					var party = await _context.Parties.FindAsync(dto.PartyId);
+					if (party == null) return BadRequest(new { message = "Valid Party is Required" });
 					party.OpeningBalance -= dto.Amount;
 					payment.BalanceAfter = party.OpeningBalance;
 				}
 				else if (dto.SupplierId != null)
 				{
-					var supplier = await _context.Suppliers.FirstOrDefaultAsync(s => s.Id == dto.SupplierId);
-
-					if (supplier == null)
-						return BadRequest(new { message = "Valid Supplier Is Required" });
-
+					var supplier = await _context.Suppliers.FindAsync(dto.SupplierId);
+					if (supplier == null) return BadRequest(new { message = "Valid Supplier Is Required" });
 					supplier.OpeningBalance -= dto.Amount;
 					payment.BalanceAfter = supplier.OpeningBalance;
-
 				}
+				else
+				{
+					var fabricSupplier = await _context.FabricSupplier.FindAsync(dto.FabricSupplierId);
+					if (fabricSupplier == null) return BadRequest(new { message = "Valid Fabric Supplier Is Required" });
+					fabricSupplier.OpeningBalance -= dto.Amount;
+					payment.BalanceAfter = fabricSupplier.OpeningBalance;
+				}
+
 				_context.Payments.Add(payment);
 				await _context.SaveChangesAsync();
-
 				return Ok(new { message = "Payment Recorded Successfully", id = payment.Id });
 			}
 			catch (Exception)
@@ -84,33 +77,29 @@ namespace backend.Controllers
 		[HttpDelete("Reverse/{id}")]
 		public async Task<IActionResult> reversePay(int id)
 		{
-		try{
-				var payment = await _context.Payments.FirstOrDefaultAsync(p => p.Id == id);
+			try
+			{
+				var payment = await _context.Payments.FindAsync(id);
+				if (payment == null) return BadRequest(new { message = "Payment Record Not Found" });
 
-				if(payment == null)
+				if (payment.PartyId != null)
 				{
-					return BadRequest(new{message="Payment Record Not Found"});
+					var party = await _context.Parties.FindAsync(payment.PartyId);
+					if (party != null) party.OpeningBalance += payment.Amount;
 				}
-			if(payment.PartyId != null)
-			{
-					var party = await _context.Parties.FirstOrDefaultAsync(p => p.Id == payment.PartyId);
-					if(party != null)
-					{
-						party.OpeningBalance += payment.Amount;
-					}
-			}
-			else if(payment.SupplierId != null)
-			{
-					var supplier = await _context.Suppliers.FirstOrDefaultAsync(s => s.Id == payment.SupplierId);
+				else if (payment.SupplierId != null)
+				{
+					var supplier = await _context.Suppliers.FindAsync(payment.SupplierId);
+					if (supplier != null) supplier.OpeningBalance += payment.Amount;
+				}
+				else if (payment.FabricSupplierId != null)
+				{
+					var fabricSupplier = await _context.FabricSupplier.FindAsync(payment.FabricSupplierId);
+					if (fabricSupplier != null) fabricSupplier.OpeningBalance += payment.Amount;
+				}
 
-					if(supplier != null)
-					{
-						supplier.OpeningBalance += payment.Amount;
-					}
-			}
 				_context.Payments.Remove(payment);
 				await _context.SaveChangesAsync();
-
 				return Ok(new { message = "Payment Reversed Successfully!" });
 			}
 			catch (Exception)
@@ -122,30 +111,33 @@ namespace backend.Controllers
 		[HttpGet("GET")]
 		public async Task<IActionResult> getpayment()
 		{
-			try{
-				var list = await _context.Payments
-				.AsNoTracking()
-				.OrderByDescending(p=> p.Id)
-				.Select(p=> new
-				{
-				p.Id,
-				p.PartyId,
-				p.SupplierId,
-				Name = p.Party != null ? p.Party.Name : (p.Supplier != null ? p.Supplier.Name : ""),
-				p.Amount,
-				p.PaymentDate,
-				p.Method,
-				p.Reference,
-				p.Note,
-				p.ProofImage,
-					p.BalanceAfter,
-					PaymentType = p.PartyId != null ? "Received From Party" : "Paid To Supplier"
-				})
-				
-				.ToListAsync();
+			try
+			{
+				var list = await _context.Payments.AsNoTracking()
+					.OrderByDescending(p => p.Id)
+					.Select(p => new
+					{
+						p.Id,
+						p.PartyId,
+						p.SupplierId,
+						p.FabricSupplierId,
+						Name = p.Party != null ? p.Party.Name
+							: p.Supplier != null ? p.Supplier.Name
+							: p.FabricSupplier != null ? p.FabricSupplier.Name : "",
+						p.Amount,
+						p.PaymentDate,
+						p.Method,
+						p.Reference,
+						p.Note,
+						p.ProofImage,
+						p.BalanceAfter,
+						PaymentType = p.PartyId != null ? "Received From Party"
+							: p.FabricSupplierId != null ? "Paid To Fabric Supplier" : "Paid To Supplier"
+					})
+					.ToListAsync();
 				return Ok(list);
 			}
-			catch(Exception)
+			catch (Exception)
 			{
 				return StatusCode(500, new { message = "Could Not Load Payments" });
 			}

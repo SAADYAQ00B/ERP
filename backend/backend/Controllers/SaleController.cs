@@ -46,13 +46,13 @@ namespace backend.Controllers
 					if (item.SaleRate < 0)
 						return BadRequest(new { message = "Sale Rate Cannot Be Negative" });
 				}
-				if (dto.Items.GroupBy(i => i.FabricPurchaseItemId).Any(g => g.Count() > 1))
+				if (dto.Items.GroupBy(i => i.ProductItemId).Any(g => g.Count() > 1))
 					return BadRequest(new { message = "Same Item Is Added More Than Once" });
 
-				var ids = dto.Items.Select(i => i.FabricPurchaseItemId).ToList();
+				var ids = dto.Items.Select(i => i.ProductItemId).ToList();
 
-				var stockRows = await _context.FabricPurchaseItems
-				 .Include(i => i.FabricPurchase)
+				var stockRows = await _context.ProductItems
+				 .Include(i => i.Product)
 				 .Where(i => ids.Contains(i.Id))
 				 .ToListAsync();
 
@@ -61,21 +61,21 @@ namespace backend.Controllers
 					return BadRequest(new{message="One Or More Items Are Invalid"});
 
 				var soldMap = await _context.SaleItems
-				.Where(s => ids.Contains(s.FabricPurchaseItemId))
-				.GroupBy(s => s.FabricPurchaseItemId)
+				.Where(s => ids.Contains(s.ProductItemId))
+				.GroupBy(s => s.ProductItemId)
 				.Select(g => new { Id = g.Key, sold = g.Sum(x => x.Quantity) })
 				.ToDictionaryAsync(x => x.Id, x=> x.sold);
 
 				foreach (var item in dto.Items)
 				{
-					var row = stockRows.First(r => r.Id == item.FabricPurchaseItemId);
+					var row = stockRows.First(r => r.Id == item.ProductItemId);
 					var sold = soldMap.ContainsKey(row.Id) ? soldMap[row.Id] : 0;
 					var available = row.Quantity - sold;
 
 					if (item.Quantity > available)
 						return BadRequest(new
 						{
-							message = $"Not Enough Stock For {row.FabricPurchase!.FabricName} {row.Colour}. Available: {available}"
+							message = $"Not Enough Stock For {row.Product!.FabricName} {row.Size}. Available: {available}"
 						});
 				}
 
@@ -131,7 +131,7 @@ namespace backend.Controllers
 					Date = DateTime.Now,
 					Items = dto.Items.Select(i => new SaleItem
 					{
-						FabricPurchaseItemId = i.FabricPurchaseItemId,
+						ProductItemId = i.ProductItemId,
 						Quantity = i.Quantity,
 						SaleRate = i.SaleRate,
 						LineTotal = i.Quantity * i.SaleRate
@@ -225,13 +225,13 @@ namespace backend.Controllers
 						x.PartyId,
 						Items = x.Items.Select(i => new
 						{
-							FabricName = i.FabricPurchaseItem!.FabricPurchase!.FabricName,
-							Colour = i.FabricPurchaseItem.Colour,
-							Unit = i.FabricPurchaseItem.FabricPurchase.Uom!.um,
-							i.FabricPurchaseItemId,
-							Available = i.FabricPurchaseItem!.Quantity
+							FabricName = i.ProductItem!.Product!.FabricName,
+							Size = i.ProductItem.Size,
+							Unit = i.ProductItem.Product.Uom!.um,
+							i.ProductItemId,
+							Available = i.ProductItem!.Quantity
 								- (_context.SaleItems
-								.Where(z => z.FabricPurchaseItemId == i.FabricPurchaseItemId)
+								.Where(z => z.ProductItemId == i.ProductItemId)
 								.Sum(z => (decimal?)z.Quantity) ?? 0)
 							+ i.Quantity,
 							i.Quantity,
@@ -327,7 +327,7 @@ namespace backend.Controllers
 						return BadRequest(new { message = "Sale Rate Cannot Be Negative" });
 				}
 
-				if (dto.Items.GroupBy(i => i.FabricPurchaseItemId).Any(g => g.Count() > 1))
+				if (dto.Items.GroupBy(i => i.ProductItemId).Any(g => g.Count() > 1))
 					return BadRequest(new { message = "Same Item Is Added More Than Once" });
 
 			
@@ -339,10 +339,10 @@ namespace backend.Controllers
 					return NotFound(new { message = "Bill Not Found" });
 
 			
-				var ids = dto.Items.Select(i => i.FabricPurchaseItemId).ToList();
+				var ids = dto.Items.Select(i => i.ProductItemId).ToList();
 
-				var stockRows = await _context.FabricPurchaseItems
-					.Include(i => i.FabricPurchase)
+				var stockRows = await _context.ProductItems
+					.Include(i => i.Product)
 					.Where(i => ids.Contains(i.Id))
 					.ToListAsync();
 
@@ -351,21 +351,21 @@ namespace backend.Controllers
 
 		
 				var soldMap = await _context.SaleItems
-					.Where(s => ids.Contains(s.FabricPurchaseItemId) && s.SaleId != id)
-					.GroupBy(s => s.FabricPurchaseItemId)
+					.Where(s => ids.Contains(s.ProductItemId) && s.SaleId != id)
+					.GroupBy(s => s.ProductItemId)
 					.Select(g => new { Id = g.Key, sold = g.Sum(x => x.Quantity) })
 					.ToDictionaryAsync(x => x.Id, x => x.sold);
 
 				foreach (var item in dto.Items)
 				{
-					var row = stockRows.First(r => r.Id == item.FabricPurchaseItemId);
+					var row = stockRows.First(r => r.Id == item.ProductItemId);
 					var sold = soldMap.ContainsKey(row.Id) ? soldMap[row.Id] : 0;
 					var available = row.Quantity - sold;
 
 					if (item.Quantity > available)
 						return BadRequest(new
 						{
-							message = $"Not Enough Stock For {row.FabricPurchase!.FabricName} {row.Colour}. Available: {available}"
+							message = $"Not Enough Stock For {row.Product!.FabricName} {row.Size} Available: {available}"
 						});
 				}
 
@@ -433,7 +433,7 @@ namespace backend.Controllers
 				_context.RemoveRange(sale.Items);
 				sale.Items = dto.Items.Select(i => new SaleItem
 				{
-					FabricPurchaseItemId = i.FabricPurchaseItemId,
+					ProductItemId = i.ProductItemId,
 					Quantity = i.Quantity,
 					SaleRate = i.SaleRate,
 					LineTotal = i.Quantity * i.SaleRate

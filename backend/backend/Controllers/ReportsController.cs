@@ -4,64 +4,67 @@ using Microsoft.EntityFrameworkCore;
 
 namespace backend.Controllers
 {
-[ApiController]
-[Route("api/[controller]")]
+	[ApiController]
+	[Route("api/[controller]")]
 	public class ReportsController : ControllerBase
 	{
 		private readonly appDb _context;
+		public ReportsController(appDb context) => _context = context;
 
-		public ReportsController(appDb context) 
-		{
-			  _context = context;
-		}
-
+		// ---------- PRODUCT STOCK ----------
 		[HttpGet("stock")]
 		public async Task<IActionResult> StockReport([FromQuery] int? supplierId, [FromQuery] DateTime? fromDate,
-		[FromQuery] DateTime? toDate, [FromQuery] decimal lowStockLevel = 50)
+			[FromQuery] DateTime? toDate, [FromQuery] decimal lowStockLevel = 50)
 		{
 			try
 			{
 				var start = fromDate?.Date;
 				var end = toDate?.Date.AddDays(1);
 
-				var items = await _context.FabricPurchaseItems
-					.AsNoTracking()
-					.Where(i => (supplierId == null || i.FabricPurchase!.SupplierId == supplierId) &&
-						(start == null || i.FabricPurchase!.PurcahseDate >= start) &&
-						(end == null || i.FabricPurchase!.PurcahseDate < end))
-					.OrderBy(i => i.FabricPurchase!.FabricName)
-					.ThenBy(i => i.Colour)
+				var items = await _context.ProductItems.AsNoTracking()
+					.Where(i => (supplierId == null || i.Product!.SupplierId == supplierId) &&
+						(start == null || i.Product!.PurcahseDate >= start) &&
+						(end == null || i.Product!.PurcahseDate < end))
+					.OrderBy(i => i.Product!.FabricName).ThenBy(i => i.Size)
 					.Select(i => new
 					{
-						i,
-						Sold = _context.SaleItems
-							.Where(s => s.FabricPurchaseItemId == i.Id)
-							.Sum(s => (decimal?)s.Quantity) ?? 0
-					})
-					.Select(x => new
-					{
-						x.i.Id,
-						FabricName = x.i.FabricPurchase!.FabricName,
-						x.i.FabricPurchase.Category,
-						x.i.Colour,
-						SupplierName = x.i.FabricPurchase.Supplier!.Name,
-						Unit = x.i.FabricPurchase.Uom!.um,
-						PurchaseDate = x.i.FabricPurchase.PurcahseDate,
-						Purchased = x.i.Quantity,
-						x.Sold,
-						Current = x.i.Quantity - x.Sold,
-						x.i.SaleRate
+						i.Id,
+						i.Product!.FabricName,
+						i.Product.Category,
+						Colour = i.Size,
+						SupplierName = i.Product.Supplier!.Name,
+						Unit = i.Product.Uom!.um,
+						PurchaseDate = i.Product.PurcahseDate,
+						Purchased = i.Quantity,
+						Sold = _context.SaleItems.Where(s => s.ProductItemId == i.Id)
+							.Sum(s => (decimal?)s.Quantity) ?? 0,
+						i.SaleRate
 					})
 					.ToListAsync();
 
+				var list = items.Select(x => new
+				{
+					x.Id,
+					x.FabricName,
+					x.Category,
+					x.Colour,
+					x.SupplierName,
+					x.Unit,
+					x.PurchaseDate,
+					x.Purchased,
+					x.Sold,
+					Current = x.Purchased - x.Sold,
+					x.SaleRate
+				}).ToList();
+
 				var summary = new
 				{
-					TotalItems = items.Count,
-					OutOfStock = items.Count(x => x.Current <= 0),
-					LowStock = items.Count(x => x.Current > 0 && x.Current <= lowStockLevel)
+					TotalItems = list.Count,
+					OutOfStock = list.Count(x => x.Current <= 0),
+					LowStock = list.Count(x => x.Current > 0 && x.Current <= lowStockLevel)
 				};
 
-				return Ok(new { summary, items });
+				return Ok(new { summary, items = list });
 			}
 			catch (Exception)
 			{
@@ -69,58 +72,28 @@ namespace backend.Controllers
 			}
 		}
 
-
+		// ---------- SALES ----------
 		[HttpGet("sales")]
-
 		public async Task<IActionResult> salesreports([FromQuery] DateTime? fromDate, [FromQuery] DateTime? toDate, [FromQuery] int? partyId)
 		{
-		try{
+			try
+			{
+				var start = fromDate?.Date;
+				var end = toDate?.Date.AddDays(1);
 
-				var salesQuery = _context.Sales.AsNoTracking();
-
-				if(fromDate.HasValue)
-				{
-					salesQuery = salesQuery.Where(s => s.Date >= fromDate.Value.Date);
-				}
-
-				if(toDate.HasValue){
-					salesQuery = salesQuery.Where(s => s.Date < toDate.Value.Date.AddDays(1));
-				}
-
-				if(partyId.HasValue){
-					salesQuery = salesQuery.Where(s => s.PartyId == partyId.Value);
-				}
-
-				var bills = await salesQuery
-				.OrderByDescending(s => s.Id)
-				.Select(s => new
-				{
-
-					s.Id,
-					s.Date,
-					s.CustomerName,
-					s.PaymentType,
-					s.SubTotal,
-					s.Discount,
-					s.TotalAmount,
-					s.PaidAmount
-				})
-				.ToListAsync();
+				var bills = await _context.Sales.AsNoTracking()
+					.Where(s => (start == null || s.Date >= start) && (end == null || s.Date < end) &&
+						(partyId == null || s.PartyId == partyId))
+					.OrderByDescending(s => s.Id)
+					.Select(s => new { s.Id, s.Date, s.CustomerName, s.PaymentType, s.SubTotal, s.Discount, s.TotalAmount, s.PaidAmount })
+					.ToListAsync();
 
 				var billIds = bills.Select(b => b.Id).ToList();
 
-				var itemRows = await _context.SaleItems
-					.AsNoTracking()
+				var itemRows = await _context.SaleItems.AsNoTracking()
 					.Where(i => billIds.Contains(i.SaleId))
-					.Select(i => new
-					{
-						FabricName = i.FabricPurchaseItem!.FabricPurchase!.FabricName,
-						i.LineTotal
-					})
+					.Select(i => new { i.ProductItem!.Product!.FabricName, i.LineTotal })
 					.ToListAsync();
-
-				decimal gross = bills.Sum(b => b.TotalAmount);
-				decimal cashReceived = bills.Sum(b => b.PaidAmount);
 
 				var topFabrics = itemRows
 					.GroupBy(r => r.FabricName)
@@ -143,22 +116,19 @@ namespace backend.Controllers
 					Balance = b.TotalAmount - b.PaidAmount
 				}).ToList();
 
-				var summary = new
-				{
-					TotalBills = bills.Count,
-					GrossSales = gross,
-					CashReceived = cashReceived,
-					CreditSales = gross - cashReceived
-				};
+				var gross = bills.Sum(b => b.TotalAmount);
+				var cash = bills.Sum(b => b.PaidAmount);
+				var summary = new { TotalBills = bills.Count, GrossSales = gross, CashReceived = cash, CreditSales = gross - cash };
 
 				return Ok(new { summary, topFabrics, bills = billList });
-
-			} catch(Exception){ 
-			return StatusCode(500, new { message = "Could Not Load Sales Report" });
+			}
+			catch (Exception)
+			{
+				return StatusCode(500, new { message = "Could Not Load Sales Report" });
 			}
 		}
 
-
+		// ---------- PRODUCT SUPPLIERS ----------
 		[HttpGet("suppliers")]
 		public async Task<IActionResult> SupplierReport([FromQuery] int? supplierId, [FromQuery] DateTime? fromDate, [FromQuery] DateTime? toDate)
 		{
@@ -167,23 +137,37 @@ namespace backend.Controllers
 				var start = fromDate?.Date;
 				var end = toDate?.Date.AddDays(1);
 
-				var bought = await _context.FabricPurchases.AsNoTracking()
+				var bought = await _context.Products.AsNoTracking()
 					.Where(p => (start == null || p.PurcahseDate >= start) && (end == null || p.PurcahseDate < end))
 					.GroupBy(p => p.SupplierId)
-					.Select(g => new { Id = g.Key, Amount = g.Sum(x => x.TotalAmount) })
-					.ToDictionaryAsync(x => x.Id, x => x.Amount);
+					.Select(g => new { g.Key, Amount = g.Sum(x => x.TotalAmount) })
+					.ToDictionaryAsync(x => x.Key, x => x.Amount);
 
 				var paid = await _context.Payments.AsNoTracking()
 					.Where(p => p.SupplierId != null && (start == null || p.PaymentDate >= start) && (end == null || p.PaymentDate < end))
 					.GroupBy(p => p.SupplierId!.Value)
-					.Select(g => new { Id = g.Key, Amount = g.Sum(x => x.Amount) })
-					.ToDictionaryAsync(x => x.Id, x => x.Amount);
+					.Select(g => new { g.Key, Amount = g.Sum(x => x.Amount) })
+					.ToDictionaryAsync(x => x.Key, x => x.Amount);
 
 				var rows = await _context.Suppliers.AsNoTracking()
 					.Where(s => supplierId == null || s.Id == supplierId)
 					.OrderBy(s => s.Name)
-					.Select(s => new { s.Id, s.Name, s.Phone, Remaining = s.OpeningBalance })
 					.ToListAsync();
+
+				var issueRows = await _context.FabricIssues.AsNoTracking()
+.Where(x => x.IsApproved && (start == null || x.Date >= start) && (end == null || x.Date < end))
+.Select(x => new
+{
+	x.SupplierId,
+	x.Quantity,
+	x.Rate,
+	Returned = _context.FabricReturns.Where(r => r.FabricIssueId == x.Id)
+		.Sum(r => (decimal?)r.Quantity) ?? 0
+})
+.ToListAsync();
+
+				var deducted = issueRows.GroupBy(x => x.SupplierId)
+					.ToDictionary(g => g.Key, g => g.Sum(x => (x.Quantity - x.Returned) * x.Rate));
 
 				var suppliers = rows.Select(s => new
 				{
@@ -191,8 +175,9 @@ namespace backend.Controllers
 					s.Name,
 					s.Phone,
 					Purchased = bought.GetValueOrDefault(s.Id),
+					FabricDeducted = deducted.GetValueOrDefault(s.Id),
 					Paid = paid.GetValueOrDefault(s.Id),
-					s.Remaining
+					Remaining = s.OpeningBalance
 				}).ToList();
 
 				var summary = new
@@ -211,32 +196,31 @@ namespace backend.Controllers
 			}
 		}
 
-
+		// ---------- PARTIES ----------
 		[HttpGet("parties")]
-		public async Task<IActionResult> PartiesReports([FromQuery] int? partyId, [FromQuery] DateTime? fromDate, [FromQuery] DateTime? toDate){
-
+		public async Task<IActionResult> PartiesReports([FromQuery] int? partyId, [FromQuery] DateTime? fromDate, [FromQuery] DateTime? toDate)
+		{
 			try
 			{
 				var start = fromDate?.Date;
 				var end = toDate?.Date.AddDays(1);
 
 				var bills = await _context.Sales.AsNoTracking()
-			.Where(s => s.PartyId != null && (start == null || s.Date >= start) && (end == null || s.Date < end))
-			.GroupBy(s => s.PartyId!.Value)
-			.Select(g => new { Id = g.Key, Amount = g.Sum(x => x.TotalAmount), Received = g.Sum(x => x.PaidAmount) })
-			.ToDictionaryAsync(x => x.Id);
+					.Where(s => s.PartyId != null && (start == null || s.Date >= start) && (end == null || s.Date < end))
+					.GroupBy(s => s.PartyId!.Value)
+					.Select(g => new { Id = g.Key, Amount = g.Sum(x => x.TotalAmount), Received = g.Sum(x => x.PaidAmount) })
+					.ToDictionaryAsync(x => x.Id);
 
 				var paid = await _context.Payments.AsNoTracking()
-				.Where(p => p.PartyId != null && (start == null || p.PaymentDate >= start) && (end == null || p.PaymentDate < end))
-				.GroupBy(p => p.PartyId!.Value)
-				.Select(g => new { Id = g.Key, Amount = g.Sum(x => x.Amount) })
-				.ToDictionaryAsync(x => x.Id, x => x.Amount);
+					.Where(p => p.PartyId != null && (start == null || p.PaymentDate >= start) && (end == null || p.PaymentDate < end))
+					.GroupBy(p => p.PartyId!.Value)
+					.Select(g => new { g.Key, Amount = g.Sum(x => x.Amount) })
+					.ToDictionaryAsync(x => x.Key, x => x.Amount);
 
 				var rows = await _context.Parties.AsNoTracking()
-				.Where(c => partyId == null || c.Id == partyId)
-				.OrderBy(c => c.Name)
-				.Select(c => new { c.Id, c.Name, c.Phone, remaining = c.OpeningBalance })
-				.ToListAsync();
+					.Where(c => partyId == null || c.Id == partyId)
+					.OrderBy(c => c.Name)
+					.ToListAsync();
 
 				var parties = rows.Select(c =>
 				{
@@ -248,7 +232,7 @@ namespace backend.Controllers
 						c.Phone,
 						Billed = b?.Amount ?? 0,
 						Paid = paid.GetValueOrDefault(c.Id) + (b?.Received ?? 0),
-						c.remaining
+						remaining = c.OpeningBalance
 					};
 				}).ToList();
 
@@ -261,14 +245,130 @@ namespace backend.Controllers
 				};
 
 				return Ok(new { summary, parties });
-
-			} catch (Exception )
+			}
+			catch (Exception)
 			{
 				return StatusCode(500, new { message = "Could Not Load Parties" });
 			}
+		}
 
+		// ---------- FABRIC ----------
+		[HttpGet("fabric")]
+		public async Task<IActionResult> FabricReport([FromQuery] int? supplierId, [FromQuery] DateTime? fromDate, [FromQuery] DateTime? toDate)
+		{
+			try
+			{
+				var start = fromDate?.Date;
+				var end = toDate?.Date.AddDays(1);
 
+				var issueRows = await _context.FabricIssues.AsNoTracking()
+					.Where(x => (supplierId == null || x.SupplierId == supplierId) &&
+						(start == null || x.Date >= start) && (end == null || x.Date < end))
+					.OrderByDescending(x => x.Id)
+					.Select(x => new
+					{
+						SupplierName = x.Supplier!.Name,
+						x.Date,
+						x.FabricPurchaseItem!.FabricPurchase!.FabricName,
+						x.FabricPurchaseItem.Colour,
+						Unit = x.FabricPurchaseItem.FabricPurchase.Uom!.um,
+						x.Quantity,
+						x.Rate,
+						x.IsApproved,
+						Returned = _context.FabricReturns.Where(r => r.FabricIssueId == x.Id)
+							.Sum(r => (decimal?)r.Quantity) ?? 0
+					})
+					.ToListAsync();
 
+				var issues = issueRows.Select(x => new
+				{
+					x.SupplierName,
+					x.Date,
+					x.FabricName,
+					x.Colour,
+					x.Unit,
+					x.Quantity,
+					x.Returned,
+					x.Rate,
+					Amount = (x.Quantity - x.Returned) * x.Rate,
+					Status = x.IsApproved ? "Approved" : "Pending"
+				}).ToList();
+
+				var items = await _context.FabricPurchaseItems.AsNoTracking()
+					.Select(i => new
+					{
+						i.FabricPurchase!.FabricName,
+						i.Colour,
+						FabricSupplier = i.FabricPurchase.FabricSupplier!.Name,
+						Unit = i.FabricPurchase.Uom!.um,
+						Purchased = i.Quantity,
+						i.PurchaseRate,
+						Given = (_context.FabricIssues.Where(x => x.FabricPurchaseItemId == i.Id)
+								.Sum(x => (decimal?)x.Quantity) ?? 0)
+							- (_context.FabricReturns.Where(r => r.FabricPurchaseItemId == i.Id && r.FabricIssueId != null)
+								.Sum(r => (decimal?)r.Quantity) ?? 0),
+						SentBack = _context.FabricReturns.Where(r => r.FabricPurchaseItemId == i.Id && r.FabricIssueId == null)
+							.Sum(r => (decimal?)r.Quantity) ?? 0
+					})
+					.ToListAsync();
+
+				var stock = items.Select(x => new
+				{
+					x.FabricName,
+					x.Colour,
+					x.FabricSupplier,
+					x.Unit,
+					x.Purchased,
+					x.Given,
+					x.SentBack,
+					Remaining = x.Purchased - x.Given - x.SentBack,
+					Value = (x.Purchased - x.Given - x.SentBack) * (x.PurchaseRate ?? 0)
+				}).ToList();
+
+				var bought = await _context.FabricPurchases.AsNoTracking()
+					.Where(p => (start == null || p.PurcahseDate >= start) && (end == null || p.PurcahseDate < end))
+					.GroupBy(p => p.FabricSupplierId)
+					.Select(g => new { g.Key, Amount = g.Sum(x => x.TotalAmount) })
+					.ToDictionaryAsync(x => x.Key, x => x.Amount);
+
+				var returned = await _context.FabricReturns.AsNoTracking()
+					.Where(r => r.FabricIssueId == null && (start == null || r.Date >= start) && (end == null || r.Date < end))
+					.GroupBy(r => r.FabricPurchaseItem!.FabricPurchase!.FabricSupplierId)
+					.Select(g => new { g.Key, Amount = g.Sum(x => x.Quantity * x.Rate) })
+					.ToDictionaryAsync(x => x.Key, x => x.Amount);
+
+				var paid = await _context.Payments.AsNoTracking()
+					.Where(p => p.FabricSupplierId != null && (start == null || p.PaymentDate >= start) && (end == null || p.PaymentDate < end))
+					.GroupBy(p => p.FabricSupplierId!.Value)
+					.Select(g => new { g.Key, Amount = g.Sum(x => x.Amount) })
+					.ToDictionaryAsync(x => x.Key, x => x.Amount);
+
+				var vendors = await _context.FabricSupplier.AsNoTracking().OrderBy(s => s.Name).ToListAsync();
+
+				var fabricSuppliers = vendors.Select(s => new
+				{
+					s.Name,
+					s.Phone,
+					Purchased = bought.GetValueOrDefault(s.Id),
+					Returned = returned.GetValueOrDefault(s.Id),
+					Paid = paid.GetValueOrDefault(s.Id),
+					Remaining = s.OpeningBalance
+				}).ToList();
+
+				var summary = new
+				{
+					StockValue = stock.Sum(x => x.Value),
+					Approved = issues.Where(x => x.Status == "Approved").Sum(x => x.Amount),
+					Pending = issues.Where(x => x.Status == "Pending").Sum(x => x.Amount),
+					Udhaar = fabricSuppliers.Sum(x => x.Remaining)
+				};
+
+				return Ok(new { summary, issues, stock, fabricSuppliers });
+			}
+			catch (Exception)
+			{
+				return StatusCode(500, new { message = "Could Not Load Fabric Report" });
+			}
 		}
 	}
 }

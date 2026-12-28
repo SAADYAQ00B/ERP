@@ -1,0 +1,113 @@
+<div class="container">
+<div class="page-header">
+  <div>
+    <h3>Product Stock</h3>
+    <p>Add products received from suppliers</p>
+  </div>
+
+  <div class="header-actions">
+    <a routerLink="/um" class="um-link">
+      <svg viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg>
+      Units (UOM)
+    </a>
+
+    <a routerLink="/fabric" class="um-link">
+      <svg viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+      Fabric Stock
+    </a>
+  </div>
+</div>
+
+<dx-data-grid [dataSource]="gridData()" keyExpr="id" [showBorders]="true" [columnAutoWidth]="true"
+  [columnHidingEnabled]="true" [width]="'100%'"
+  (onInitNewRow)="onInitNewRow()" (onEditingStart)="onEditingStart($event)"
+  (onRowInserting)="onRowInserting($event)" (onRowUpdating)="onRowUpdating($event)"
+  (onEditorPreparing)="onEditorPreparing($event)">
+
+  <dxo-editing mode="popup" [allowAdding]="true" [allowUpdating]="true">
+    <dxo-popup title="Product" [showTitle]="true" [width]="'92%'" [maxWidth]="800" [height]="'auto'" [maxHeight]="'90%'"></dxo-popup>
+    <dxo-form>
+      <dxi-item dataField="supplierId"></dxi-item>
+      <dxi-item dataField="uomId"></dxi-item>
+      <dxi-item dataField="fabricName"></dxi-item>
+      <dxi-item dataField="category"></dxi-item>
+      <dxi-item dataField="type"></dxi-item>
+      <dxi-item dataField="items" [colSpan]="2"><dxo-label [visible]="false"></dxo-label></dxi-item>
+    </dxo-form>
+  </dxo-editing>
+
+  <dxo-search-panel [visible]="true" [width]="250" placeholder="Search ..."></dxo-search-panel>
+  <dxo-toolbar>
+    <dxi-item location="before">
+      <dx-select-box [items]="statusOptions" [value]="status()" valueExpr="id" displayExpr="text"
+        [width]="150" (onValueChanged)="onStatusChange($event)"></dx-select-box>
+    </dxi-item>
+    <dxi-item name="addRowButton" location="after" showText="always" [options]="{ text: 'Add Product', icon: 'add' }"></dxi-item>
+    <dxi-item name="searchPanel" location="after"></dxi-item>
+  </dxo-toolbar>
+  <dxo-paging [pageSize]="10"></dxo-paging>
+  <dxo-master-detail [enabled]="true" template="detail"></dxo-master-detail>
+
+  <dxi-column dataField="supplierId" caption="Supplier">
+    <dxo-lookup [dataSource]="suppliers()" valueExpr="id" displayExpr="name"></dxo-lookup>
+    <dxi-validation-rule type="required" message="Supplier required"></dxi-validation-rule>
+  </dxi-column>
+  <dxi-column dataField="fabricName" caption="Product Name">
+    <dxi-validation-rule type="required" message="Product name required"></dxi-validation-rule>
+  </dxi-column>
+
+<dxi-column dataField="category" caption="Category" [hidingPriority]="2">
+  <dxo-lookup [dataSource]="categories"></dxo-lookup>
+  <dxi-validation-rule type="required" message="Category required"></dxi-validation-rule>
+</dxi-column>
+
+  <dxi-column dataField="uomId" caption="Unit">
+    <dxo-lookup [dataSource]="uoms()" valueExpr="id" displayExpr="um"></dxo-lookup>
+    <dxi-validation-rule type="required" message="Unit required"></dxi-validation-rule>
+  </dxi-column>
+  <dxi-column dataField="type"></dxi-column>
+  <dxi-column dataField="totalAmount" caption="Amount" dataType="number"></dxi-column>
+  <dxi-column dataField="purcahseDate" caption="Date" dataType="date" format="dd MMM yyyy"></dxi-column>
+  <dxi-column dataField="totalQuantity" caption="Purchased"></dxi-column>
+  <dxi-column caption="Remaining" [calculateCellValue]="remainingOf"></dxi-column>
+  <dxi-column type="buttons" [width]="90">
+    <dxi-button name="edit" [visible]="isActiveRow"></dxi-button>
+    <dxi-button hint="Deactivate" icon="lock" [visible]="canDeactivate" [onClick]="deactivate"></dxi-button>
+    <dxi-button hint="Activate" icon="unlock" [visible]="isInactiveRow" [onClick]="activate"></dxi-button>
+  </dxi-column>
+
+  <dxi-column dataField="items" caption="Size Wise Stock" [visible]="false" editCellTemplate="itemsEditor"></dxi-column>
+  <dxi-column dataField="touched" [visible]="false" [showInColumnChooser]="false"></dxi-column>
+
+  <div *dxTemplate="let cell of 'itemsEditor'">
+    <dx-data-grid [dataSource]="rows" [showBorders]="true" [columnAutoWidth]="true" [height]="260" (onInitialized)="onItemsInit($event)">
+      <dxo-editing mode="cell" [allowAdding]="true" [allowUpdating]="true" [allowDeleting]="canRemoveRow" newRowPosition="last"></dxo-editing>
+      <dxi-column dataField="size">
+        <dxi-validation-rule type="required" message="Size required"></dxi-validation-rule>
+      </dxi-column>
+      <dxi-column dataField="quantity" dataType="number">
+        <dxi-validation-rule type="required" message="Quantity required"></dxi-validation-rule>
+      </dxi-column>
+      <dxi-column dataField="purchaseRate" caption="Purchase Rate" dataType="number">
+        <dxi-validation-rule type="required" message="Purchase rate required"></dxi-validation-rule>
+      </dxi-column>
+      <dxi-column dataField="saleRate" caption="Sale Rate" dataType="number">
+        <dxi-validation-rule type="required" message="Sale rate required"></dxi-validation-rule>
+      </dxi-column>
+      <dxo-summary>
+        <dxi-total-item column="quantity" summaryType="sum" displayFormat="Total: {0}"></dxi-total-item>
+      </dxo-summary>
+    </dx-data-grid>
+  </div>
+
+  <div *dxTemplate="let row of 'detail'">
+    <dx-data-grid [dataSource]="row.data.items" keyExpr="id" [columnAutoWidth]="true" [width]="'100%'">
+      <dxi-column dataField="size"></dxi-column>
+      <dxi-column dataField="quantity"></dxi-column>
+      <dxi-column dataField="remaining"></dxi-column>
+      <dxi-column dataField="purchaseRate" caption="Purchase Rate"></dxi-column>
+      <dxi-column dataField="saleRate" caption="Sale Rate"></dxi-column>
+    </dx-data-grid>
+  </div>
+</dx-data-grid>
+</div>

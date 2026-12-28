@@ -8,11 +8,12 @@ import { DataSource } from 'devextreme/common/data';
 import { Partyservice } from '../partyservice';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NotifyService } from '../notifyservice';
+import { PrintBrand } from '../print-brand/print-brand';
 
 @Component({
   selector: 'app-pos',
   imports: [CommonModule, DxListModule, DxButtonModule,DxSelectBoxModule , DxDataGridModule,
-  DxNumberBoxModule, DxRadioGroupModule, DxTextBoxModule ],
+  DxNumberBoxModule, DxRadioGroupModule, DxTextBoxModule , PrintBrand],
   templateUrl: './pos.html',
   styleUrl: './pos.css',
 })
@@ -78,7 +79,7 @@ async getparty(){
       if (found.quantity < found.available) found.quantity +=1;
     } else {
       list.push({
-        itemId: c.itemId , fabricName: c.fabricName , colour: c.colour,  unit: c.unit,
+        itemId: c.itemId , fabricName: c.fabricName ,   size: c.size,  unit: c.unit,
          quantity: 1 , saleRate: c.saleRate , available: c.available
       });
     }
@@ -125,7 +126,7 @@ async saveBill(print = false) {
     discount: this.discount || 0,
     paidAmount: this.paymentType === 'Credit' ? (this.receivedAmount || 0) : 0,
     items: this.items().map(r => ({
-      fabricPurchaseItemId: r.itemId,
+       productItemId: r.itemId, 
       quantity: r.quantity,
       saleRate: r.saleRate
     }))
@@ -205,9 +206,9 @@ async loadBillForEdit(id: number) {
     this.discount = b.discount;
     this.receivedAmount = b.paymentType === 'Credit' ? b.paidAmount : 0;
     this.items.set(b.items.map((r: any) => ({
-      itemId: r.fabricPurchaseItemId,
+      itemId: r.productItemId,
       fabricName: r.fabricName,
-      colour: r.colour,
+      size: r.size, 
       unit: r.unit,
       quantity: r.quantity,
       saleRate: r.saleRate,

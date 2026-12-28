@@ -2,23 +2,23 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Frontend</title>
+  <title>Zahra Collection - Shop Ledger</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/png" href="assets/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
 
   <style>
-    body { margin: 0; background: #f4f6f4; }
+    body { margin: 0; background: #f6f8f7; }
 
     .ws-splash {
       position: fixed;
       inset: 0;
       display: grid;
       place-items: center;
-      background: #f4f6f4;
+      background: #f6f8f7;
       font-family: 'Manrope', sans-serif;
     }
 
@@ -29,8 +29,27 @@
       text-align: center;
     }
 
+    .ws-splash-logo {
+      width: 54px;
+      height: 54px;
+      margin-bottom: 12px;
+      border-radius: 14px;
+      background: #edf1f0;
+      border: 1px solid #d8e0de;
+      padding: 6px;
+      display: grid;
+      place-items: center;
+      box-sizing: border-box;
+    }
+
+    .ws-splash-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
     .ws-splash-name {
-      color: #112b24;
+      color: #182422;
       font-size: 18px;
       font-weight: 800;
       letter-spacing: 0.3px;
@@ -38,11 +57,12 @@
     }
 
     .ws-splash-sub {
-      color: #64746e;
+      color: #64726f;
       font-size: 10px;
       font-weight: 700;
       letter-spacing: 2.5px;
       margin-top: 4px;
+      text-transform: uppercase;
     }
 
     .ws-splash-bar {
@@ -51,7 +71,7 @@
       height: 3px;
       margin-top: 14px;
       border-radius: 999px;
-      background: rgba(17, 43, 36, 0.12);
+      background: rgba(24, 36, 34, 0.12);
       overflow: hidden;
     }
 
@@ -62,8 +82,8 @@
       height: 100%;
       width: 45%;
       border-radius: 999px;
-      background: #112b24;
-      box-shadow: 0 0 8px rgba(217, 242, 74, 0.8);
+      background: #182422;
+      box-shadow: 0 0 8px rgba(229, 193, 123, 0.8);
       animation: ws-s-slide 1s ease-in-out infinite;
     }
 
@@ -77,8 +97,11 @@
   <app-root>
     <div class="ws-splash">
       <div class="ws-splash-content">
-        <div class="ws-splash-name">Mohsin and Brother's Fabric</div>
-        <div class="ws-splash-sub">FABRIC MANAGER</div>
+        <div class="ws-splash-logo">
+          <img src="assets/bglogo.png" alt="ZC Logo" />
+        </div>
+        <div class="ws-splash-name">Zahra Collection</div>
+        <div class="ws-splash-sub">Shop Ledger</div>
         <div class="ws-splash-bar"><span></span></div>
       </div>
     </div>

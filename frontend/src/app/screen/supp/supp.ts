@@ -4,10 +4,11 @@ import { DxDataGridModule, DxSelectBoxModule } from 'devextreme-angular';
 import { firstValueFrom } from 'rxjs';
 import { Supplierservice } from '../../supplierservice';
 import { NotifyService } from '../../notifyservice';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-supp',
-  imports: [DxDataGridModule, DxSelectBoxModule, DecimalPipe],
+  imports: [DxDataGridModule, DxSelectBoxModule, DecimalPipe,RouterLink],
   templateUrl: './supp.html',
   styleUrl: './supp.css',
 })

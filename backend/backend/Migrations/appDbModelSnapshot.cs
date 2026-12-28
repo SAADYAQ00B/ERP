@@ -88,6 +88,41 @@ namespace backend.Migrations
                     b.ToTable("Expenses");
                 });
 
+            modelBuilder.Entity("backend.Models.FabricIssue", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("FabricPurchaseItemId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsApproved")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("Quantity")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Rate")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("SupplierId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FabricPurchaseItemId");
+
+                    b.HasIndex("SupplierId");
+
+                    b.ToTable("FabricIssues");
+                });
+
             modelBuilder.Entity("backend.Models.FabricPurchase", b =>
                 {
                     b.Property<int>("Id")
@@ -104,14 +139,14 @@ namespace backend.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("FabricSupplierId")
+                        .HasColumnType("int");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
                     b.Property<DateTime>("PurcahseDate")
                         .HasColumnType("datetime2");
-
-                    b.Property<int>("SupplierId")
-                        .HasColumnType("int");
 
                     b.Property<decimal>("TotalAmount")
                         .HasColumnType("decimal(18,2)");
@@ -124,7 +159,7 @@ namespace backend.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("SupplierId");
+                    b.HasIndex("FabricSupplierId");
 
                     b.HasIndex("UomId");
 
@@ -152,9 +187,6 @@ namespace backend.Migrations
                     b.Property<decimal>("Quantity")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<decimal>("SaleRate")
-                        .HasColumnType("decimal(18,2)");
-
                     b.Property<string>("Size")
                         .HasColumnType("nvarchar(max)");
 
@@ -163,6 +195,71 @@ namespace backend.Migrations
                     b.HasIndex("FabricPurchaseId");
 
                     b.ToTable("FabricPurchaseItems");
+                });
+
+            modelBuilder.Entity("backend.Models.FabricReturn", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("FabricIssueId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("FabricPurchaseItemId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Quantity")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Rate")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FabricIssueId");
+
+                    b.HasIndex("FabricPurchaseItemId");
+
+                    b.ToTable("FabricReturns");
+                });
+
+            modelBuilder.Entity("backend.Models.FabricSupplier", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Address")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("OpeningBalance")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("FabricSupplier");
                 });
 
             modelBuilder.Entity("backend.Models.Parties", b =>
@@ -209,6 +306,9 @@ namespace backend.Migrations
                     b.Property<decimal?>("BalanceAfter")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int?>("FabricSupplierId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Method")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -233,11 +333,87 @@ namespace backend.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("FabricSupplierId");
+
                     b.HasIndex("PartyId");
 
                     b.HasIndex("SupplierId");
 
                     b.ToTable("Payments");
+                });
+
+            modelBuilder.Entity("backend.Models.Product", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FabricName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("PurcahseDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("SupplierId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Type")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UomId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SupplierId");
+
+                    b.HasIndex("UomId");
+
+                    b.ToTable("Products");
+                });
+
+            modelBuilder.Entity("backend.Models.ProductItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("PurchaseRate")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Quantity")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("SaleRate")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Size")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("ProductItems");
                 });
 
             modelBuilder.Entity("backend.Models.Sale", b =>
@@ -289,11 +465,11 @@ namespace backend.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("FabricPurchaseItemId")
-                        .HasColumnType("int");
-
                     b.Property<decimal>("LineTotal")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("ProductItemId")
+                        .HasColumnType("int");
 
                     b.Property<decimal>("Quantity")
                         .HasColumnType("decimal(18,2)");
@@ -306,7 +482,7 @@ namespace backend.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("FabricPurchaseItemId");
+                    b.HasIndex("ProductItemId");
 
                     b.HasIndex("SaleId");
 
@@ -364,7 +540,94 @@ namespace backend.Migrations
                     b.ToTable("uom");
                 });
 
+            modelBuilder.Entity("backend.Models.FabricIssue", b =>
+                {
+                    b.HasOne("backend.Models.FabricPurchaseItem", "FabricPurchaseItem")
+                        .WithMany()
+                        .HasForeignKey("FabricPurchaseItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("backend.Models.Supplier", "Supplier")
+                        .WithMany()
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("FabricPurchaseItem");
+
+                    b.Navigation("Supplier");
+                });
+
             modelBuilder.Entity("backend.Models.FabricPurchase", b =>
+                {
+                    b.HasOne("backend.Models.FabricSupplier", "FabricSupplier")
+                        .WithMany()
+                        .HasForeignKey("FabricSupplierId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("backend.Models.uom", "Uom")
+                        .WithMany()
+                        .HasForeignKey("UomId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("FabricSupplier");
+
+                    b.Navigation("Uom");
+                });
+
+            modelBuilder.Entity("backend.Models.FabricPurchaseItem", b =>
+                {
+                    b.HasOne("backend.Models.FabricPurchase", "FabricPurchase")
+                        .WithMany("Items")
+                        .HasForeignKey("FabricPurchaseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("FabricPurchase");
+                });
+
+            modelBuilder.Entity("backend.Models.FabricReturn", b =>
+                {
+                    b.HasOne("backend.Models.FabricIssue", "FabricIssue")
+                        .WithMany()
+                        .HasForeignKey("FabricIssueId");
+
+                    b.HasOne("backend.Models.FabricPurchaseItem", "FabricPurchaseItem")
+                        .WithMany()
+                        .HasForeignKey("FabricPurchaseItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("FabricIssue");
+
+                    b.Navigation("FabricPurchaseItem");
+                });
+
+            modelBuilder.Entity("backend.Models.Payment", b =>
+                {
+                    b.HasOne("backend.Models.FabricSupplier", "FabricSupplier")
+                        .WithMany()
+                        .HasForeignKey("FabricSupplierId");
+
+                    b.HasOne("backend.Models.Parties", "Party")
+                        .WithMany()
+                        .HasForeignKey("PartyId");
+
+                    b.HasOne("backend.Models.Supplier", "Supplier")
+                        .WithMany()
+                        .HasForeignKey("SupplierId");
+
+                    b.Navigation("FabricSupplier");
+
+                    b.Navigation("Party");
+
+                    b.Navigation("Supplier");
+                });
+
+            modelBuilder.Entity("backend.Models.Product", b =>
                 {
                     b.HasOne("backend.Models.Supplier", "Supplier")
                         .WithMany()
@@ -383,30 +646,15 @@ namespace backend.Migrations
                     b.Navigation("Uom");
                 });
 
-            modelBuilder.Entity("backend.Models.FabricPurchaseItem", b =>
+            modelBuilder.Entity("backend.Models.ProductItem", b =>
                 {
-                    b.HasOne("backend.Models.FabricPurchase", "FabricPurchase")
+                    b.HasOne("backend.Models.Product", "Product")
                         .WithMany("Items")
-                        .HasForeignKey("FabricPurchaseId")
+                        .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("FabricPurchase");
-                });
-
-            modelBuilder.Entity("backend.Models.Payment", b =>
-                {
-                    b.HasOne("backend.Models.Parties", "Party")
-                        .WithMany()
-                        .HasForeignKey("PartyId");
-
-                    b.HasOne("backend.Models.Supplier", "Supplier")
-                        .WithMany()
-                        .HasForeignKey("SupplierId");
-
-                    b.Navigation("Party");
-
-                    b.Navigation("Supplier");
+                    b.Navigation("Product");
                 });
 
             modelBuilder.Entity("backend.Models.Sale", b =>
@@ -420,9 +668,9 @@ namespace backend.Migrations
 
             modelBuilder.Entity("backend.Models.SaleItem", b =>
                 {
-                    b.HasOne("backend.Models.FabricPurchaseItem", "FabricPurchaseItem")
+                    b.HasOne("backend.Models.ProductItem", "ProductItem")
                         .WithMany()
-                        .HasForeignKey("FabricPurchaseItemId")
+                        .HasForeignKey("ProductItemId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -432,12 +680,17 @@ namespace backend.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("FabricPurchaseItem");
+                    b.Navigation("ProductItem");
 
                     b.Navigation("Sale");
                 });
 
             modelBuilder.Entity("backend.Models.FabricPurchase", b =>
+                {
+                    b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("backend.Models.Product", b =>
                 {
                     b.Navigation("Items");
                 });

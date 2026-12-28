@@ -1,7 +1,7 @@
 <div class="container">
   <div class="page-header">
     <h3>Billing POS</h3>
-    <p>Manage your fabric business with ease</p>
+    <p>Manage your business with ease</p>
   </div>
 
     <div class="pos-layout">
@@ -25,9 +25,9 @@
   [grouped]="true"
    [collapsibleGroups]="false"
     [searchEnabled]="true"
-    [searchExpr]="['fabricName', 'category', 'colour']"
+    [searchExpr]="['fabricName', 'category', 'size']"
     searchMode="contains"
-    searchPlaceholder="Search fabric, category or colour..."
+    searchPlaceholder="Search Product, category or Size..."
     noDataText="No products found"
   >
 
@@ -35,7 +35,7 @@
 
   <div *dxTemplate="let c of 'item'" class="colour-row">
     <div class="colour-info">
-      <strong>{{c.colour}}</strong>
+      <strong>{{c.size}}</strong>
       <small>Rs: {{c.saleRate}}   Available: {{c.available}}  {{c.unit}} </small>
     </div>
     <dx-button icon="add" stylingMode="text" (onClick)="addToBill(c)"></dx-button>
@@ -62,7 +62,7 @@
             <div class="item-head">
               <div>
                 <div class="item-name">{{ r.fabricName }}</div>
-                <div class="item-colour">{{ r.colour }}</div>
+               <div class="item-colour">{{ r.size }}</div>
               </div>
               <dx-button icon="trash" stylingMode="text" (onClick)="removeItem(r)"></dx-button>
             </div>
@@ -126,16 +126,8 @@
 
 @if (printData(); as b) {
   <div class="print-area">
-    <div class="inv-shapes"></div>
-
     <div class="inv-page">
-
-      <header class="inv-brand">
-        <svg viewBox="0 0 24 24" class="inv-logo"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
-        <div class="inv-shop">Mohsin and Brother's Fabric</div>
-        <div class="inv-contact">YOUR SHOP ADDRESS HERE<br>Phone: 03XX XXXXXXX</div>
-      </header>
-
+      <app-print-brand />
       <h1 class="inv-title">INVOICE</h1>
 
       <div class="inv-meta">
@@ -146,19 +138,13 @@
 
       <table class="inv-table">
         <thead>
-          <tr>
-            <th class="c-no">No</th>
-            <th>Description</th>
-            <th class="num">Qty</th>
-            <th class="num">Rate</th>
-            <th class="num">Amount</th>
-          </tr>
+          <tr><th class="c-no">No</th><th>Description</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr>
         </thead>
         <tbody>
           @for (r of b.items; track r.itemId; let i = $index) {
             <tr>
               <td class="c-no">{{ i + 1 }}.</td>
-              <td>{{ r.fabricName }} - {{ r.colour }}</td>
+              <td>{{ r.fabricName }} (Size: {{ r.size }})</td>
               <td class="num">{{ r.quantity | number:'1.0-2' }} {{ r.unit }}</td>
               <td class="num">{{ r.saleRate | number:'1.0-2' }}</td>
               <td class="num">{{ r.total | number:'1.0-2' }}</td>
@@ -180,8 +166,16 @@
         </div>
       }
 
-      <div class="inv-foot">If you have any question please contact : 03XX XXXXXXX</div>
-
+      <div class="inv-bottom">
+        <div class="inv-foot-left">
+          <div>Thank you for shopping with us!</div>
+          <div>Zahra Collection | M.Sohail | 0324-2941974</div>
+        </div>
+        <div class="inv-sign-box">
+          <div class="inv-sign-line"></div>
+          <span>Authorized Signature</span>
+        </div>
+      </div>
     </div>
   </div>
 }

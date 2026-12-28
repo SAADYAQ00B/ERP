@@ -5,6 +5,7 @@ import { DxButtonModule, DxDataGridModule, DxDateBoxModule, DxSelectBoxModule } 
 import { Reportservice } from '../../reportservice';
 import { Payservice } from '../../payservice';
 import { Stockservice } from '../../stockservice';
+import { Productstockservice } from '../../productstockservice';
 import { Supplierservice } from '../../supplierservice';
 import { exportGrid, rs, dateRange } from '../../export-helper';
 
@@ -16,7 +17,8 @@ import { exportGrid, rs, dateRange } from '../../export-helper';
 })
 export class SupplierReport implements OnInit {
   constructor(private report: Reportservice, private pay: Payservice,
-              private stock: Stockservice, private supp: Supplierservice) {}
+              private stock: Stockservice, private product: Productstockservice,
+              private supp: Supplierservice) {}
 
   data = signal<any>({ summary: {}, suppliers: [] });
   supplierList = signal<any[]>([]);
@@ -26,6 +28,7 @@ export class SupplierReport implements OnInit {
 
   purchases = signal<any[]>([]);
   payments = signal<any[]>([]);
+  issues = signal<any[]>([]);
   applied = signal<{ supplierId: number | null; from: string | null; to: string | null }>(
     { supplierId: null, from: null, to: null });
 
@@ -53,8 +56,11 @@ export class SupplierReport implements OnInit {
 
     const entries = [
       ...this.purchases().filter(p => p.supplierId === s.id).map(p => ({
-        date: p.purcahseDate, type: 'Stock', ref: `${p.fabricName} (${p.totalQuantity} ${p.unit})`,
+        date: p.purcahseDate, type: 'Product', ref: `${p.fabricName} (${p.totalQuantity} ${p.unit})`,
         method: '', debit: p.totalAmount, credit: 0 })),
+      ...this.issues().filter(i => i.supplierId === s.id && i.isApproved).map(i => ({
+        date: i.date, type: 'Fabric', ref: `${i.fabricName} - ${i.colour} (${i.quantity - i.returned})`,
+        method: '', debit: 0, credit: i.amount })),
       ...this.payments().filter(x => x.supplierId === s.id).map(x => ({
         date: x.paymentDate, type: 'Payment', ref: x.reference ?? '',
         method: x.method, debit: 0, credit: x.amount }))
@@ -102,7 +108,8 @@ export class SupplierReport implements OnInit {
 
   async loadLedgerData() {
     try {
-      this.purchases.set(await firstValueFrom(this.stock.getfabric()) as any[]);
+      this.purchases.set(await firstValueFrom(this.product.get('all')) as any[]);
+      this.issues.set(await firstValueFrom(this.stock.getissues()) as any[]);
       this.payments.set(await firstValueFrom(this.pay.getpay()) as any[]);
     } catch (error: any) {
       alert(error?.error?.message || 'Could not load purchases and payments');

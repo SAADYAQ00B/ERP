@@ -34,7 +34,10 @@
 .rev-btn:hover { background: #fbeceb; }
 
 /* ---------- Summary cards ---------- */
-.summary-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+.summary-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+
+@media (max-width: 1200px) { .summary-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px)  { .summary-row { grid-template-columns: 1fr; } }
 
 .sum-card {
   background: #fff;
@@ -44,7 +47,7 @@
   box-shadow: 0 1px 3px rgba(15, 31, 26, 0.04);
 }
 
-/* Label + icon tile (icon label ke left me, layout nahi bigadta) */
+/* Label with icon tile on the left */
 .sum-label {
   display: inline-flex;
   align-items: center;
@@ -78,10 +81,16 @@
   background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ea580c' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2'/><path d='M15 18H9'/><path d='M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14'/><circle cx='17' cy='18' r='2'/><circle cx='7' cy='18' r='2'/></svg>");
 }
 
-/* 3) Net cash: wallet (blue) */
+/* 3) Fabric supplier outstanding: wallet (blue) */
 .sum-card:nth-child(3) .sum-label::before {
   background-color: #eaf1ff;
   background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1'/><path d='M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4'/></svg>");
+}
+
+/* 4) Net cash: banknote (purple) */
+.sum-card:nth-child(4) .sum-label::before {
+  background-color: #f3e8ff;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237c3aed' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><rect x='2' y='6' width='20' height='12' rx='2'/><circle cx='12' cy='12' r='2'/><path d='M6 12h.01M18 12h.01'/></svg>");
 }
 
 .sum-card h2 {
@@ -94,7 +103,7 @@
 
 .sum-card small { font-size: 12px; color: #8a96a8; }
 
-.card-top { display: flex; justify-content: space-between; align-items: center; }
+.card-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 .range-btns { display: flex; gap: 4px; background: #f1f4f2; border-radius: 10px; padding: 3px; }
 .range-btns button { border: 0; background: transparent; padding: 4px 10px; border-radius: 8px; font-family: inherit; font-size: 12px; font-weight: 600; color: #8a96a8; cursor: pointer; }
 .range-btns button.active { background: #fff; color: #0f1f1a; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
@@ -102,5 +111,4 @@
 .proof-link { margin-left: 8px; font-size: 12px; font-weight: 600; color: #2f5d0a; text-decoration: none; }
 .proof-link:hover { text-decoration: underline; }
 
-
-  .inv-due { margin-top: 1mm; font-size: 14px; font-weight: 700; color: #a8321f; }
+.inv-due { margin-top: 1mm; font-size: 14px; font-weight: 700; color: #a8321f; }

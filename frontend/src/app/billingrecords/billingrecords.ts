@@ -6,9 +6,10 @@ import { firstValueFrom } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { NotifyService } from '../notifyservice';
+import { PrintBrand } from '../print-brand/print-brand';
 @Component({
   selector: 'app-billingrecords',
-  imports: [DxDataGridModule, CommonModule],
+  imports: [DxDataGridModule, CommonModule, PrintBrand],
   templateUrl: './billingrecords.html',
   styleUrl: './billingrecords.css',
 })

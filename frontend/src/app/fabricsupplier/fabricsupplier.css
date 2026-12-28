@@ -1,0 +1,25 @@
+.container{
+   padding: 30px;
+    background-color: #f8f9fa;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+
+}
+
+.page-header {
+    margin-bottom: 25px;
+}
+.page-header h3 {
+    margin: 0;
+    color: #1f2937;
+    font-size: 24px;
+    font-weight: 600;
+    padding: 0;
+}
+.page-header p {
+    margin:0;
+    padding: 0;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.page-header { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; }

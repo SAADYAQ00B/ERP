@@ -1,18 +1,20 @@
-/* ---- THEME 1: Dark Green (default) ---- */
-:host {
-  --sb-bg: #112b24;
-  --sb-text: #b4c3bc;
-  --sb-muted: #7c9088;
+/* ---- THEME 1: Light + Royal Blue (default) ---- */
+/* ---- THEME 1: Dark Navy + Royal Blue (Best ERP Look) ---- */
+/* :host {
+  --sb-bg: #0F172A;
+  --sb-text: #94A3B8;
+  --sb-muted: #64748B;
   --sb-border: rgba(255, 255, 255, 0.08);
   --sb-hover: rgba(255, 255, 255, 0.07);
-  --sb-hover-text: #ffffff;
-  --sb-brand-text: #ffffff;
-  --sb-logo-bg: #d9f24a;
-  --sb-logo-fg: #112b24;
-  --sb-active-bg: #d9f24a;
-  --sb-active-fg: #112b24;
-  --sb-card: #183a31;
-}
+  --sb-hover-text: #FFFFFF;
+  --sb-brand-text: #FFFFFF;
+  --sb-logo-bg: #2563EB;
+  --sb-logo-fg: #FFFFFF;
+  --sb-active-bg: #2563EB;
+  --sb-active-fg: #FFFFFF;
+  --sb-card: #1E293B;
+} */
+
 
 /* ---- THEME 2: Clean Light ----
 :host {
@@ -30,8 +32,27 @@
   --sb-card: #f0f5f1;
 } */
 
-/* ---- THEME 3: Midnight Navy ----
+/* ---- Zahra Collection: Deep Forest Green & Warm Gold ---- */
 :host {
+  --sb-bg: #182422;
+  --sb-text: #D1D9D7;
+  --sb-muted: #7C8B88;
+  --sb-border: rgba(255, 255, 255, 0.08);
+  --sb-hover: rgba(255, 255, 255, 0.06);
+  --sb-hover-text: #FFFFFF;
+  --sb-brand-text: #E5C17B;
+  --sb-logo-bg: #E8ECEB;
+  --sb-logo-fg: #182422;
+  --sb-active-bg: #2D3B38;
+  --sb-active-fg: #E5C17B;
+  --sb-card: #22302D;
+}
+
+
+
+
+/* ---- THEME 3: Midnight Navy ---- */
+/* :host {
   --sb-bg: #0f1b33;
   --sb-text: #aab6cf;
   --sb-muted: #6f7f9e;
@@ -39,9 +60,9 @@
   --sb-hover: rgba(255, 255, 255, 0.07);
   --sb-hover-text: #ffffff;
   --sb-brand-text: #ffffff;
-  --sb-logo-bg: #d9f24a;
+  --sb-logo-bg:#CBD5E1;
   --sb-logo-fg: #0f1b33;
-  --sb-active-bg: #d9f24a;
+  --sb-active-bg:#CBD5E1;
   --sb-active-fg: #0f1b33;
   --sb-card: #16264a;
 } */
@@ -68,6 +89,7 @@
   display: flex;
   flex-direction: column;
   background: var(--sb-bg);
+  border-right: 1px solid var(--sb-border);
   transition: padding 0.25s ease;
 }
 :host(.collapsed) .sidebar { padding: 16px 12px; }
@@ -82,15 +104,15 @@
   height: 28px;
   display: grid;
   place-items: center;
-  border: 1px solid #e3e9e6;
+  border: 1px solid #E2E8F0;
   border-radius: 50%;
   background: #fff;
-  color: #112b24;
+  color: #0F172A;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(17, 43, 36, 0.15);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
   transition: transform 0.25s ease, background 0.15s ease;
 }
-.sb-toggle:hover { background: #d9f24a; }
+.sb-toggle:hover { background: #E5C17B; color: #182422; }
 :host(.collapsed) .sb-toggle { transform: rotate(180deg); }
 
 /* ========= Brand ========= */
@@ -103,15 +125,23 @@
 }
 
 .brand-logo {
-  width: 54px;
-  height: 54px;
-  border-radius: 16px;
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
   background: var(--sb-logo-bg);
-  color: var(--sb-logo-fg);
   display: grid;
   place-items: center;
   flex-shrink: 0;
+  overflow: hidden;
+  padding: 4px;
 }
+
+.logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
 .brand-logo .icon { width: 26px; height: 26px; }
 
 .brand-text { min-width: 0; white-space: nowrap; }
@@ -241,6 +271,7 @@
   background: var(--sb-active-bg);
   color: var(--sb-active-fg);
 }
+
 
 /* sidebar collapsed ho to dropdown aur arrow chhupa do */
 :host(.collapsed) .submenu,

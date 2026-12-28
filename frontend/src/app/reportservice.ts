@@ -1,33 +1,21 @@
 import { Injectable } from '@angular/core';
-import { environment } from './environment';
 import { HttpClient } from '@angular/common/http';
-@Injectable({
-  providedIn: 'root',
-})
+import { environment } from './environment';
+
+@Injectable({ providedIn: 'root' })
 export class Reportservice {
+  private url = `${environment.apiUrl}/Reports`;
+  constructor(private http: HttpClient) {}
 
-  constructor(private http:HttpClient){}
-
-  getstockreports(filter: any ={}){
-    return this.http.get(`${environment.apiUrl}/Reports/stock`, {params: this.clean(filter)});
-  }
-
-  getsalesreports(filter: any ={}){
-    return this.http.get(`${environment.apiUrl}/Reports/sales`, {params: this.clean(filter)});
-  }
-
-  getpartyreports(filter: any={}){
-    return this.http.get(`${environment.apiUrl}/Reports/parties`, {params: this.clean(filter)});
-  }
-
-  getsupplierreports(filter: any={}){
-    return this.http.get(`${environment.apiUrl}/Reports/suppliers`, {params: this.clean(filter)});
-  }
-
+  getstockreports(filter: any = {}) { return this.http.get(`${this.url}/stock`, { params: this.clean(filter) }); }
+  getsalesreports(filter: any = {}) { return this.http.get(`${this.url}/sales`, { params: this.clean(filter) }); }
+  getpartyreports(filter: any = {}) { return this.http.get(`${this.url}/parties`, { params: this.clean(filter) }); }
+  getsupplierreports(filter: any = {}) { return this.http.get(`${this.url}/suppliers`, { params: this.clean(filter) }); }
+  getfabricreport(filter: any = {}) { return this.http.get(`${this.url}/fabric`, { params: this.clean(filter) }); }
 
   private clean(filters: any) {
-  return Object.fromEntries(
-    Object.entries(filters).filter(([, v]) => v != null && v !== '')
-  ) as any;
-}
+    return Object.fromEntries(
+      Object.entries(filters).filter(([, v]) => v != null && v !== '')
+    ) as any;
+  }
 }

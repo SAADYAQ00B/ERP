@@ -21,32 +21,29 @@ namespace backend.Controllers
 		{
 			try
 			{
-				var query = _context.FabricPurchaseItems
-				.AsNoTracking();
+				var query = _context.ProductItems.AsNoTracking()
+					.Where(i => i.Product!.IsActive);
 
-				if(supplierId.HasValue) 
-				{
-				query = query.Where(i => i.FabricPurchase!.SupplierId == supplierId);
-				}
+				if (supplierId.HasValue)
+					query = query.Where(i => i.Product!.SupplierId == supplierId);
 
 				var list = await query
-				.Select(i => new
-				{
-				PurchaseId = i.FabricPurchaseId,
-				ItemId = i.Id,
-				FabricName = i.FabricPurchase!.FabricName,
-				Category = i.FabricPurchase!.Category,
-				Colour = i.Colour,
-				Unit = i.FabricPurchase!.Uom!.um,
-				SaleRate= i.SaleRate,
-				Available = i.Quantity -
-					(_context.SaleItems
-					.Where(s => s.FabricPurchaseItemId == i.Id)
-					.Sum(s => (decimal?)s.Quantity)?? 0)
-				})
-					.Where(x => x.Available >0)
+					.Select(i => new
+					{
+						ProductId = i.ProductId,
+						ItemId = i.Id,
+						FabricName = i.Product!.FabricName,
+						Category = i.Product.Category,
+						Size = i.Size,
+						Unit = i.Product.Uom!.um,
+						SaleRate = i.SaleRate,
+						Available = i.Quantity - (_context.SaleItems
+							.Where(s => s.ProductItemId == i.Id)
+							.Sum(s => (decimal?)s.Quantity) ?? 0)
+					})
+					.Where(x => x.Available > 0)
 					.OrderBy(x => x.FabricName)
-					.ThenBy(x => x.Colour)
+					.ThenBy(x => x.Size)
 					.ToListAsync();
 
 				return Ok(list);

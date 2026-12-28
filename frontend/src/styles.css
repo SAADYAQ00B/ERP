@@ -1,10 +1,4 @@
-/* =========================================================
-   WeaveStock global styles  ->  src/styles.css
-   Theme (dx.fluent.blue.light.css) ke BAAD load hota hai,
-   isliye yeh uske upar override karta hai.
-   ========================================================= */
-
-   html, body {
+html, body {
   height: 100%;
   margin: 0;
   overflow: hidden;   /* browser window ki scrolling band */
@@ -16,15 +10,15 @@ app-root {
 }
 
 :root {
-  --ws-green: #112b24;
-  --ws-green-soft: #1d4a3d;
-  --ws-lime: #d9f24a;
-  --ws-lime-tint: #f6fbdc;
-  --ws-bg: #f4f6f4;
-  --ws-border: #e3e9e6;
-  --ws-header-bg: #eef3ef;
-  --ws-text: #1f2d28;
-  --ws-muted: #6b7f77;
+  --ws-green: #0F172A;
+  --ws-green-soft: #374151;
+  --ws-lime: #2563EB;
+  --ws-lime-tint: #EFF6FF;
+  --ws-bg: #F8FAFC;
+  --ws-border: #E2E8F0;
+  --ws-header-bg: #F1F5FE;
+  --ws-text: #0F172A;
+  --ws-muted: #64748B;
 }
 
 /* ---------- 1. Font (poori website + DevExtreme widgets) ---------- */
@@ -56,7 +50,7 @@ body {
   border: 1px solid var(--ws-border);
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 1px 2px rgba(17, 43, 36, 0.04), 0 4px 16px rgba(17, 43, 36, 0.04);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.04);
 }
 
 .dx-datagrid .dx-datagrid-headers,
@@ -69,7 +63,7 @@ body {
 .dx-datagrid-headers .dx-header-row > td,
 .dx-datagrid-headers .dx-header-row > td > .dx-datagrid-text-content {
   background: var(--ws-header-bg);
-  color: var(--ws-green);
+  color: var(--ws-muted);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.2px;
@@ -96,7 +90,7 @@ body {
 
 /* Expanded (master-detail) area */
 .dx-datagrid-rowsview .dx-master-detail-row > .dx-master-detail-cell {
-  background: #fafcf8;
+  background: #F8FAFC;
 }
 
 .dx-datagrid-rowsview .dx-master-detail-cell .dx-datagrid {
@@ -113,10 +107,10 @@ body {
 
 .dx-datagrid .dx-datagrid-focus-overlay,
 .dx-datagrid .dx-row-focused > td {
-  border-color: #cfe36a !important;
+  border-color: #93C5FD !important;
 }
 
-/* ---------- 6. Edit icon (blue -> brand green) ---------- */
+/* ---------- 6. Edit icon (blue -> brand color) ---------- */
 .dx-datagrid .dx-link.dx-icon-edit,
 .dx-datagrid .dx-link .dx-icon-edit {
   color: var(--ws-green-soft) !important;
@@ -124,11 +118,11 @@ body {
 }
 
 .dx-datagrid .dx-link.dx-icon-edit:hover {
-  color: var(--ws-green) !important;
+  color: var(--ws-lime) !important;
   transform: scale(1.1);
 }
 
-/* ---------- 7. Pagination (blue -> dark green) ---------- */
+/* ---------- 7. Pagination ---------- */
 .dx-pager {
   color: var(--ws-muted);
   font-size: 13px;
@@ -160,21 +154,21 @@ body {
 }
 
 .dx-texteditor.dx-state-focused {
-  border-color: var(--ws-green) !important;
+  border-color: var(--ws-lime) !important;
 }
 
-/* ---------- 9. Optional: lime button (HTML me class="ws-btn-lime" lagao to chalega) ---------- */
+/* ---------- 9. Optional: gold button (HTML me class="ws-btn-lime" lagao) ---------- */
 .ws-btn-lime,
 .ws-btn-lime.dx-button {
   background: var(--ws-lime) !important;
-  color: var(--ws-green) !important;
+  color: #fff !important;
   border-radius: 12px !important;
   font-weight: 700;
   border: 0 !important;
 }
 .ws-btn-lime .dx-button-text,
 .ws-btn-lime .dx-icon {
-  color: var(--ws-green) !important;
+  color: #fff !important;
 }
 
 @page { size: A4; margin: 0; }
@@ -206,6 +200,19 @@ body {
     print-color-adjust: exact;
     overflow: hidden;
   }
+
+  /* ---------- Bottom Footer & Signature ---------- */
+  .inv-bottom {
+    margin-top: 16mm;
+    padding-top: 4mm;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .inv-foot-left { font-size: 11px; color: #555; line-height: 1.6; }
+  .inv-sign-box { width: 52mm; text-align: right; }
+  .inv-sign-line { border-top: 1.5px solid #111; margin-bottom: 1.5mm; }
+  .inv-sign-box span { font-size: 11px; color: #555; font-weight: 500; }
 
   .print-area b { font-weight: 700; }
 
@@ -256,7 +263,7 @@ body {
     stroke-linejoin: round;
     margin-bottom: 2mm;
   }
-  .inv-shop { font-size: 15px; font-weight: 800; letter-spacing: -0.2px; }
+  .inv-shop { font-size: 20px; font-weight: 700; letter-spacing: -0.2px; }
   .inv-contact { margin-top: 1.5mm; font-size: 10.5px; color: #444; line-height: 1.5; }
 
   /* Bada INVOICE title */
@@ -361,8 +368,8 @@ textarea {
 
 :root {
   --ws-field-h: 40px;
-  --ws-ring: rgba(17, 43, 36, 0.1);
-  --ws-placeholder: #9aa8a1;
+  --ws-ring: rgba(37, 99, 235, 0.2);
+  --ws-placeholder: #94A3B8;
 }
 
 /* ---------- 1. Saare input boxes ---------- */
@@ -381,11 +388,11 @@ textarea {
 }
 
 .dx-texteditor.dx-editor-outlined.dx-state-hover:not(.dx-state-focused) {
-  border-color: #c9d5cf !important;
+  border-color: #93C5FD !important;
 }
 
 .dx-texteditor.dx-editor-outlined.dx-state-focused {
-  border-color: var(--ws-green) !important;
+  border-color: var(--ws-lime) !important;
   box-shadow: 0 0 0 3px var(--ws-ring) !important;
 }
 
@@ -443,7 +450,7 @@ textarea {
 .dx-dropdowneditor-overlay .dx-overlay-content {
   border: 1px solid var(--ws-border);
   border-radius: 12px;
-  box-shadow: 0 12px 32px rgba(17, 43, 36, 0.14);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
   overflow: hidden;
 }
 
@@ -453,7 +460,7 @@ textarea {
 }
 
 .dx-dropdowneditor-overlay .dx-list-item.dx-state-hover {
-  background: #f3f7f4 !important;
+  background: #EFF6FF !important;
 }
 
 .dx-dropdowneditor-overlay .dx-list-item.dx-list-item-selected {
@@ -484,13 +491,13 @@ textarea {
 }
 
 .dx-calendar .dx-calendar-cell.dx-calendar-today:not(.dx-calendar-selected-date) {
-  box-shadow: inset 0 0 0 1px var(--ws-green);
+  box-shadow: inset 0 0 0 1px var(--ws-lime);
   color: var(--ws-green);
 }
 
-/* ---------- 6. Buttons (blue "Show" jaise) -> dark green ---------- */
+/* ---------- 6. Buttons -> gold (picture wale Login button jaisa) ---------- */
 .dx-button-mode-contained.dx-button-default {
-  background-color: var(--ws-green) !important;
+  background-color: var(--ws-lime) !important;
   border-radius: 12px;
 }
 
@@ -501,13 +508,13 @@ textarea {
 }
 
 .dx-button-mode-contained.dx-button-default.dx-state-hover {
-  background-color: var(--ws-green-soft) !important;
+  background-color: #1D4ED8 !important;
 }
 
 
 .page-header { margin-bottom: 18px; }
-.page-header h3 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.3px; color: #0f1f1a; }
-.page-header p  { margin: 4px 0 0; font-size: 12.5px; color: #8a96a8; }
+.page-header h3 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.3px; color: #182422; }
+.page-header p  { margin: 4px 0 0; font-size: 12.5px; color: #5F6F6C; }
 
 .report-page .filter-bar { display: flex; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
 
@@ -516,10 +523,10 @@ textarea {
 
 .report-page .card {
   background: #fff;
-  border: 1px solid #e7ece9;
+  border: 1px solid #DFE5E3;
   border-radius: 20px;
   padding: 20px 22px;
-  box-shadow: 0 1px 3px rgba(15, 31, 26, 0.04);
+  box-shadow: 0 1px 3px rgba(24, 36, 34, 0.04);
   min-width: 0;
 }
 
@@ -529,7 +536,7 @@ textarea {
   font-weight: 500;
   letter-spacing: 0.3px;
   text-transform: uppercase;
-  color: #8a96a8;
+  color: #5F6F6C;
 }
 
 .report-page .cards .card h2 {
@@ -537,14 +544,14 @@ textarea {
   font-size: 24px;
   font-weight: 700;
   letter-spacing: -0.3px;
-  color: #0f1f1a;
+  color: #182422;
 }
 
 .report-page .cards .card small {
   display: block;
   margin-top: 10px;
   font-size: 11.5px;
-  color: #8a96a8;
+  color: #5F6F6C;
 }
 
 /* ---------- Card icons (sirf CSS) ---------- */
@@ -574,7 +581,7 @@ textarea {
 }
 .report-page .cards .card:nth-child(4)::before {
   background-color: #f3eeff;
-  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237c3aed' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z'/><path d='M14 8H8'/><path d='M16 12H8'/><path d='M13 16H8'/></svg>");
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237c3aed' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'><path d='M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1Z'/><path d='M14 8H8'/><path d='M16 12H8'/><path d='M13 16H8'/></svg>");
 }
 
 /* ---------- Charts row ---------- */
@@ -582,18 +589,18 @@ textarea {
 .report-page .charts > .card { padding: 22px 24px; }
 .report-page .solo { margin: 16px 0; }
 
-.report-page .card h4 { margin: 0; font-size: 15px; font-weight: 700; color: #0f1f1a; }
-.report-page .card-sub { margin: 3px 0 20px; font-size: 11.5px; color: #8a96a8; }
+.report-page .card h4 { margin: 0; font-size: 15px; font-weight: 700; color: #182422; }
+.report-page .card-sub { margin: 3px 0 20px; font-size: 11.5px; color: #5F6F6C; }
 
 /* Rank bars (top selling / highest baqi) */
 .report-page .rank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
 .report-page .rank-row { display: flex; align-items: baseline; gap: 10px; margin-bottom: 7px; }
-.report-page .rank .rank-no   { width: 18px; font-size: 11.5px; font-weight: 600; color: #c3cbd6; letter-spacing: 0; text-transform: none; }
-.report-page .rank .rank-name { flex: 1; font-size: 13.5px; font-weight: 600; color: #0f1f1a; letter-spacing: 0; text-transform: none; }
-.report-page .rank .rank-amt  { font-size: 12.5px; font-weight: 500; color: #6b7787; letter-spacing: 0; text-transform: none; }
+.report-page .rank .rank-no   { width: 18px; font-size: 11.5px; font-weight: 600; color: #DFE5E3; letter-spacing: 0; text-transform: none; }
+.report-page .rank .rank-name { flex: 1; font-size: 13.5px; font-weight: 600; color: #182422; letter-spacing: 0; text-transform: none; }
+.report-page .rank .rank-amt  { font-size: 12.5px; font-weight: 500; color: #5F6F6C; letter-spacing: 0; text-transform: none; }
 
-.report-page .bar { height: 6px; border-radius: 999px; background: #eef2ef; overflow: hidden; }
-.report-page .bar i { display: block; height: 100%; border-radius: 999px; background: #17402f; transition: width 0.6s ease; }
+.report-page .bar { height: 6px; border-radius: 999px; background: #EEF2F1; overflow: hidden; }
+.report-page .bar i { display: block; height: 100%; border-radius: 999px; background: #182422; transition: width 0.6s ease; }
 
 /* Donut */
 .report-page .donut-wrap { display: flex; align-items: center; justify-content: center; gap: 40px; flex-wrap: wrap; padding: 6px 0 2px; }
@@ -604,7 +611,7 @@ textarea {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: conic-gradient(#17402f 0 var(--cash, 0%), #d9f24a var(--cash, 0%) var(--upto, 100%), #e05252 var(--upto, 100%) 100%);
+  background: conic-gradient(#182422 0 var(--cash, 0%), #E5C17B var(--cash, 0%) var(--upto, 100%), #B91C1C var(--upto, 100%) 100%);
 }
 
 .report-page .donut-hole {
@@ -617,16 +624,16 @@ textarea {
   align-items: center;
   justify-content: center;
 }
-.report-page .donut-hole strong { font-size: 24px; font-weight: 700; color: #0f1f1a; line-height: 1.1; }
-.report-page .donut-hole span   { font-size: 10.5px; color: #8a96a8; }
+.report-page .donut-hole strong { font-size: 24px; font-weight: 700; color: #182422; line-height: 1.1; }
+.report-page .donut-hole span   { font-size: 10.5px; color: #5F6F6C; }
 
 .report-page .legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 20px; }
-.report-page .legend-label { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #6b7787; }
+.report-page .legend-label { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #5F6F6C; }
 .report-page .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
-.report-page .dot-dark { background: #17402f; }
-.report-page .dot-lime { background: #d9f24a; }
-.report-page .dot-red  { background: #e05252; }
-.report-page .legend-value { margin-top: 5px; font-size: 20px; font-weight: 700; color: #0f1f1a; }
+.report-page .dot-dark { background: #182422; }
+.report-page .dot-lime { background: #E5C17B; }
+.report-page .dot-red  { background: #B91C1C; }
+.report-page .legend-value { margin-top: 5px; font-size: 20px; font-weight: 700; color: #182422; }
 
 /* Grid: card ke andar card na dikhe (.card ke BAAD likha hai, zaroori) */
 .report-page .grid-card {
@@ -642,27 +649,96 @@ textarea {
 }
 
 /* Khatam (sold-out) rows laal: Stock screen aur Stock report dono me */
-.dx-datagrid .out-row > td { background: #fdecec !important; }
+.dx-datagrid .out-row > td { background: #FEF2F2 !important; }
 
-
-  .inv-sign { display: flex; justify-content: space-between; margin-top: 24mm; }
-  .inv-sign span {
-    width: 55mm;
-    padding-top: 2mm;
-    border-top: 1px dashed #666;
-    text-align: center;
-    font-size: 11px;
-    color: #444;
-  }
-  
-
-  /* poori app mein scrollbar chhupao, scroll chalta rahega */
-* {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+/* ---------- Status colors & badges ---------- */
+:root {
+  --ws-success: #15803D;
+  --ws-warning: #D97706;
+  --ws-danger: #B91C1C;
 }
-*::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
+
+.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.badge-available { color: var(--ws-success); background: #F0FDF4; }
+.badge-low       { color: var(--ws-warning); background: #FFFBEB; }
+.badge-soldout   { color: var(--ws-danger);  background: #FEF2F2; }
+
+/* Delete / Deactivate buttons (type="danger") */
+.dx-button-mode-contained.dx-button-danger { background-color: var(--ws-danger) !important; border-radius: 12px; }
+.dx-button-mode-contained.dx-button-danger .dx-button-text,
+.dx-button-mode-contained.dx-button-danger .dx-icon { color: #fff !important; }
+
+/* Grid toolbar aur popup */
+.dx-datagrid .dx-datagrid-header-panel { background: var(--ws-header-bg); color: #0F172A; padding: 0 12px; }
+.dx-datagrid-header-panel .dx-toolbar { background: transparent; }
+.dx-popup-wrapper .dx-overlay-content { background: #fff; }
+
+.inv-watermark {
+  position: absolute;
+  left: 14mm;
+  top: 10mm;
+  width: 48mm;
+  height: 48mm;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.09;
 }
+.inv-watermark img { width: 100%; height: 100%; object-fit: contain; filter: grayscale(100%); }
+
+/* ===== SIDEBAR THEME: Deep Forest Green + Warm Gold ===== */
+:root {
+  --ws-green: #182422;
+  --ws-green-soft: #2D3B38;
+  --ws-lime: #2D3B38;
+  --ws-lime-tint: #FBF6EA;
+  --ws-bg: #F5F7F6;
+  --ws-border: #DFE5E3;
+  --ws-header-bg: #EEF2F1;
+  --ws-text: #182422;
+  --ws-muted: #5F6F6C;
+  --ws-ring: rgba(229, 193, 123, 0.35);
+  --ws-placeholder: #7C8B88;
+}
+.dx-datagrid-headers .dx-header-row > td,
+.dx-datagrid-headers .dx-header-row > td > .dx-datagrid-text-content { background: #EEF2F1; color: #182422; }
+.dx-datagrid-headers .dx-header-row .dx-sort,
+.dx-datagrid-headers .dx-header-row .dx-header-filter { color: #182422; }
+.dx-datagrid .dx-datagrid-header-panel { background: #fff; color: #182422; }
+.dx-datagrid-rowsview .dx-master-detail-row > .dx-master-detail-cell { background: #F5F7F6; }
+.dx-datagrid .dx-datagrid-focus-overlay,
+.dx-datagrid .dx-row-focused > td { border-color: #E5C17B !important; }
+.dx-pager .dx-page.dx-selection,
+.dx-pager .dx-page-size.dx-selection { color: #E5C17B !important; }
+.dx-texteditor.dx-state-focused,
+.dx-texteditor.dx-editor-outlined.dx-state-focused,
+.dx-texteditor.dx-editor-outlined.dx-state-hover:not(.dx-state-focused) { border-color: #E5C17B !important; }
+.dx-dropdowneditor-overlay .dx-list-item.dx-state-hover { background: #FBF6EA !important; }
+.dx-button-mode-contained.dx-button-default,
+.ws-btn-lime, .ws-btn-lime.dx-button { background-color: #182422 !important; }
+.dx-button-mode-contained.dx-button-default.dx-state-hover { background-color: #2D3B38 !important; }
+.dx-button-mode-contained.dx-button-default .dx-button-text,
+.dx-button-mode-contained.dx-button-default .dx-icon,
+.ws-btn-lime .dx-button-text, .ws-btn-lime .dx-icon, .ws-btn-lime.dx-button { color: #E5C17B !important; }
+
+/* Header par mouse le jane se colour na badle */
+.dx-datagrid .dx-datagrid-headers .dx-header-row > td,
+.dx-datagrid .dx-datagrid-headers .dx-header-row > td.dx-state-hover,
+.dx-datagrid .dx-datagrid-headers .dx-header-row > td:hover {
+  background-color: #EEF2F1 !important;
+  color: #182422 !important;
+}
+.dx-datagrid .dx-datagrid-headers .dx-header-row > td .dx-datagrid-text-content {
+  background-color: transparent !important;
+  color: #182422 !important;
+}
+
+.inv-watermark { position: absolute; left: 14mm; top: 10mm; width: 48mm; height: 48mm; z-index: 0; pointer-events: none; opacity: 0.09; }
+.inv-watermark img { width: 100%; height: 100%; object-fit: contain; filter: grayscale(100%); }
+
+.inv-bottom { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 20mm; }
+.inv-foot-left { font-size: 10px; color: #444; line-height: 2; }
+.inv-sign-box { width: 42mm; text-align: right; font-size: 10px; color: #444; }
+.inv-sign-line { border-top: 1px solid #111; margin-bottom: 2mm; }
+
+.inv-note { margin-top: 10mm; text-align: center; font-size: 10px; color: #444; line-height: 2; }
+.inv-bottom .inv-sign-box:first-child { text-align: left; }

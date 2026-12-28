@@ -7,6 +7,8 @@
 		public Supplier? Supplier { get; set; }
 		public int? PartyId { get; set; }
 		public Parties? Party { get; set; }
+		public int? FabricSupplierId { get; set; }
+		public FabricSupplier? FabricSupplier { get; set; }
 		public decimal Amount { get; set; }
 		public DateTime PaymentDate { get; set; }
 		public string Method { get; set; } = "";
@@ -20,6 +22,7 @@
 	{
 		public int? SupplierId { get; set; }
 		public int? PartyId { get; set; }
+		public int? FabricSupplierId { get; set; }
 		public decimal Amount { get; set; }
 		public DateTime PaymentDate { get; set; }
 		public string Method { get; set; } = "";

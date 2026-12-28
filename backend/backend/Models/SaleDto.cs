@@ -11,7 +11,7 @@
 	}
 	public class SaleItemDto
 	{
-		public int FabricPurchaseItemId { get; set; }
+		public int ProductItemId { get; set; }
 		public decimal Quantity { get; set; }
 		public decimal SaleRate { get; set; }
 	}

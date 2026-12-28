@@ -4,11 +4,15 @@ import { firstValueFrom } from 'rxjs';
 import { DecimalPipe, DatePipe  } from '@angular/common';
 import { DxDataGridModule, DxSelectBoxModule } from 'devextreme-angular';
 import { Supplierservice } from '../supplierservice';
+import { FabricSupplierservice} from '../fabric-supplier-service'; 
 import { Partyservice } from '../partyservice';
 import { Posservice } from '../posservice';
 import { environment } from '../environment';
 import { NotifyService } from '../notifyservice';
 import { PrintBrand } from '../print-brand/print-brand';
+
+
+
 @Component({
   selector: 'app-payment',
  imports: [DxDataGridModule, DxSelectBoxModule, DecimalPipe, DatePipe, PrintBrand],
@@ -22,17 +26,20 @@ export class Payment implements OnInit{
     this.getsuppliers();
      this.getparty();
      this.getcashsales();
+     this.getfabricsuppliers();
   }
 
   constructor(private pay:Payservice,
      private supp:Supplierservice,
      private party: Partyservice,
     private pos: Posservice,
-    private notify:NotifyService){}
+    private notify:NotifyService,
+  private fabricsupp: FabricSupplierservice ){}
 
    gridData= signal<any>([]);
    parties = signal<any[]>([]);
      suppliers = signal<any[]>([]);
+     fabricSuppliers = signal<any[]>([]);
    filterType = signal<string>('all');
     sales = signal<any[]>([]);
     rangeDays = signal<number>(30);
@@ -60,6 +67,10 @@ supplierTotal = computed(() =>
   this.suppliers().reduce((sum, s) => sum + (s.openingBalance ?? 0), 0)
 );
 
+fabricTotal = computed(() =>
+  this.fabricSuppliers().reduce((sum, s) => sum + (s.openingBalance ?? 0), 0)
+);
+
 cashTotal = computed(()=>{
 
   const cutoff = new Date();
@@ -81,7 +92,7 @@ filteredData = computed(() => {
   const data: any[] = this.gridData();
 
   if (type === 'received') return data.filter(x => x.partyId != null);
-  if (type === 'paid') return data.filter(x => x.supplierId != null);
+  if (type === 'paid') return data.filter(x => x.supplierId != null || x.fabricSupplierId != null);
   return data;
 });
 
@@ -165,6 +176,7 @@ async getparty(){
       await this.getallpay();
       this.getparty();
       this.getsuppliers();
+      this.getfabricsuppliers();
     } catch (error: any) {
       this.notify.error(error?.error?.message || 'Something Went Wrong');
     }
@@ -183,6 +195,7 @@ async getparty(){
         await this.getallpay();
         this.getparty();     
         this.getsuppliers();
+        this.getfabricsuppliers();
         this.proofFile = null;
         this.askPrint(res.id);
         return false; 
@@ -196,10 +209,21 @@ async getparty(){
 
 onField(e: any) {
   if (e.dataField !== 'payType') return;
-  const isParty = e.value === 'party';
-  e.component.itemOption('partyId', 'visible', isParty);
-  e.component.itemOption('supplierId', 'visible', !isParty);
-  e.component.updateData(isParty ? 'supplierId' : 'partyId', null);
+  const fields: any = { party: 'partyId', supplier: 'supplierId', fabric: 'fabricSupplierId' };
+  for (const key in fields) {
+    const selected = key === e.value;
+    e.component.itemOption(fields[key], 'visible', selected);
+    if (!selected) e.component.updateData(fields[key], null);
+  }
+}
+
+async getfabricsuppliers() {
+  try {
+    const res: any = await firstValueFrom(this.fabricsupp.getfabricsupp());
+    this.fabricSuppliers.set([...res]);
+  } catch (error: any) {
+    this.notify.error(error?.error?.message || 'Could Not Load Fabric Suppliers');
+  }
 }
 
 

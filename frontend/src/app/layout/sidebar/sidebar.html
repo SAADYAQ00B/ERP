@@ -11,13 +11,14 @@
   <!-- Brand -->
   <div class="brand">
     <div class="brand-logo">
-      <svg viewBox="0 0 24 24" class="icon"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+      <img src="assets/bglogo.png" alt="ZC Logo" class="logo-img" />
     </div>
     <div class="brand-text">
-      <div class="brand-name">Brother's Fabric</div>
-      <div class="brand-sub">FABRIC MANAGER</div>
+      <div class="brand-name">Zahra Collection</div>
+      <div class="brand-sub">SHOP LEDGER</div>
     </div>
   </div>
+
 
   <div class="section-label">WORKSPACE</div>
 
@@ -42,7 +43,7 @@
       <svg viewBox="0 0 24 24" class="icon chevron"><path d="m9 18 6-6-6-6"/></svg>
     </a>
 
-    <a routerLink="/fabric" routerLinkActive="active" class="menu-item" [attr.title]="collapsed() ? 'Stock' : null">
+    <a routerLink="/product" routerLinkActive="active" class="menu-item" [attr.title]="collapsed() ? 'Stock' : null">
       <svg viewBox="0 0 24 24" class="icon"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
       <span class="menu-label">Stock</span>
       <svg viewBox="0 0 24 24" class="icon chevron"><path d="m9 18 6-6-6-6"/></svg>
@@ -87,6 +88,7 @@
     <a routerLink="/reports/parties" routerLinkActive="active" class="submenu-item">Parties</a>
     <a routerLink="/reports/sales" routerLinkActive="active" class="submenu-item">Sales</a>
     <a routerLink="/reports/stock" routerLinkActive="active" class="submenu-item">Stock</a>
+    <a routerLink="/reports/fabricreport" routerLinkActive="active" class="submenu-item">Fabric</a>
   </div>
 }
 
@@ -109,7 +111,7 @@
     </a>
   </details>
 
-  <div class="sb-footer">Brother's Fabric © 2026 | Саад-Фанси сарæзта æмæ йæ сныв кодта</div>
+  <div class="sb-footer">Zahra Collection © 2026 | Саад-Фанси сарæзта æмæ йæ сныв кодта</div>
 </div>
 
   </nav>
