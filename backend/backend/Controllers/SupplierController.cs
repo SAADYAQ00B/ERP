@@ -203,6 +203,14 @@ namespace backend.Controllers
 				{
 					return NotFound(new { message = "Supplier Not Found!.." });
 				}
+				bool inUse = supprec.OpeningBalance != 0
+	|| await _context.Products.AnyAsync(p => p.SupplierId == id)
+	|| await _context.FabricIssues.AnyAsync(x => x.SupplierId == id)
+	|| await _context.Payments.AnyAsync(p => p.SupplierId == id);
+
+				if (inUse)
+					return Conflict(new { message = "Supplier Has Balance Or History. Deactivate It Instead" });
+
 				_context.Suppliers.Remove(supprec);
 				await _context.SaveChangesAsync();
 				return Ok(new { message = "Supplier Delete Successfully!.." });

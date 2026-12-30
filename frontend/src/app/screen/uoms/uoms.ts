@@ -38,8 +38,9 @@ async getdelete(id:any)
 
      this.getum();
 
-  } catch (error) {
-    console.log("Something Went Wrong");
+   } catch (error: any) {
+    alert(error?.error?.message || "Failed To Delete UOM");
+    this.getum();
   }
 }
 

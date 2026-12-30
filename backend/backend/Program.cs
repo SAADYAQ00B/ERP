@@ -10,7 +10,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<appDb>(options =>
 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddControllers();
+builder.Services.AddScoped<backend.Filters.TransactionFilter>();
+builder.Services.AddControllers(options => options.Filters.AddService<backend.Filters.TransactionFilter>());
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -20,7 +21,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 		options.Cookie.Name = "fabric_auth";
 		options.Cookie.HttpOnly = true;
 		options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
-		options.Cookie.SameSite = SameSiteMode.Strict;
+		options.Cookie.SameSite = SameSiteMode.None;
 		options.ExpireTimeSpan = TimeSpan.FromHours(8);
 		options.SlidingExpiration = true;
 		options.Events.OnRedirectToLogin = ctx => { ctx.Response.StatusCode = 401; return Task.CompletedTask; };
@@ -38,7 +39,8 @@ builder.Services.AddCors(options =>
 	options.AddPolicy("AllowAngular", policy =>
 	{
 		policy.WithOrigins(
-			"http://localhost:4200"
+			"http://localhost:4200",
+			"https://collectionbuy.netlify.app"
 		)
 		.AllowAnyHeader()
 		.AllowAnyMethod()
@@ -51,6 +53,7 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
 	var db = scope.ServiceProvider.GetRequiredService<appDb>();
+	db.Database.Migrate();
 	var password = app.Configuration["Admin:Password"];
 
 	if (!db.Auths.Any() && !string.IsNullOrWhiteSpace(password))

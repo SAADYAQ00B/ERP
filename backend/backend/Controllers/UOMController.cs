@@ -74,10 +74,19 @@ namespace backend.Controllers
 				{
 					return NotFound(new { message = "Record Not Found" });
 				}
+
+				bool inUse = await _context.Products.AnyAsync(p => p.UomId == record.id)
+					|| await _context.FabricPurchases.AnyAsync(p => p.UomId == record.id);
+
+				if (inUse)
+				{
+					return Conflict(new { message = "This UOM Is In Use, So It Cannot Be Deleted" });
+				}
+
 				_context.uom.Remove(record);
 				await _context.SaveChangesAsync();
 				return Ok(new { message = "UM Deleted Successfully" });
-		}
+			}
 		
 		catch(Exception)
 		{
