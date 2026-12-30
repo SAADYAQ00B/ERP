@@ -6,19 +6,19 @@
   <div class="summary-row">
     <div class="sum-card">
       <span class="sum-label">Party outstanding</span>
-      <h2>PKR {{ partyTotal() | number }}</h2>
+      <h2>Rs. {{ partyTotal() | number }}</h2>
       <small>{{ parties().length }} parties</small>
     </div>
 
     <div class="sum-card">
       <span class="sum-label">Supplier outstanding</span>
-      <h2>PKR {{ supplierTotal() | number }}</h2>
+      <h2>Rs. {{ supplierTotal() | number }}</h2>
       <small>{{ suppliers().length }} suppliers</small>
     </div>
 
     <div class="sum-card">
       <span class="sum-label">Fabric supplier outstanding</span>
-      <h2>PKR {{ fabricTotal() | number }}</h2>
+      <h2>Rs. {{ fabricTotal() | number }}</h2>
       <small>{{ fabricSuppliers().length }} fabric suppliers</small>
     </div>
 
@@ -31,7 +31,7 @@
           }
         </div>
       </div>
-      <h2>PKR {{ cashTotal() | number }}</h2>
+      <h2>Rs. {{ cashTotal() | number }}</h2>
       <small>Cash bills total</small>
     </div>
   </div>
@@ -110,9 +110,9 @@
 
   <div *dxTemplate="let cell of 'amountTemplate'">
     @if (cell.data.partyId != null) {
-      <span class="amt in">+ PKR {{ cell.data.amount | number }}</span>
+      <span class="amt in">+ Rs. {{ cell.data.amount | number }}</span>
     } @else {
-      <span class="amt out">− PKR {{ cell.data.amount | number }}</span>
+      <span class="amt out">− Rs. {{ cell.data.amount | number }}</span>
     }
   </div>
 
@@ -133,50 +133,64 @@
 
 @if (slip(); as s) {
   <div class="print-area">
-    <div class="inv-page">
-      <app-print-brand />
-      <h1 class="inv-title">{{ s.title }}</h1>
+    @for (copy of ['OFFICE', 'CUSTOMER']; track copy) {
+      <div class="inv-page voucher-copy">
+        <app-print-brand />
 
-      <div class="inv-meta">
-        <div><b>Receipt No:</b><span>{{ s.no }}</span></div>
-        <div><b>Date:</b><span>{{ s.date | date:'dd MMM yyyy' }}</span></div>
-      </div>
-      <div class="inv-bill"><b>{{ s.label }}:</b><span>{{ s.name }}</span></div>
+        <div class="copy-badge">
+          @if (copy === 'OFFICE') {
+            OFFICE COPY — Keep Signed
+          } @else {
+            {{ s.label === 'Received from' ? 'PARTY COPY' : 'SUPPLIER COPY' }}
+          }
+        </div>
 
-      <table class="inv-table">
-        <tbody>
-          <tr><td>Method</td><td class="num">{{ s.method }}</td></tr>
-          @if (s.reference) { <tr><td>Reference</td><td class="num">{{ s.reference }}</td></tr> }
-          @if (s.note) { <tr><td>Note</td><td class="num">{{ s.note }}</td></tr> }
-        </tbody>
-      </table>
+        <h1 class="inv-title">{{ s.title }}</h1>
 
-      <div class="inv-totals">
-        <div class="inv-row inv-grand"><span>Amount</span><span>Rs {{ s.amount | number:'1.0-2' }}</span></div>
-        @if (s.balance != null) {
-          <div class="inv-row inv-due">
-            <span>{{ s.balance < 0 ? 'Advance' : 'Balance Due' }}</span>
-            <span>Rs {{ (s.balance < 0 ? -s.balance : s.balance) | number:'1.0-2' }}</span>
+        <div class="inv-meta">
+          <div><b>Receipt No:</b><span>{{ s.no }}</span></div>
+          <div><b>Date:</b><span>{{ s.date | date:'dd MMM yyyy' }}</span></div>
+        </div>
+        <div class="inv-bill"><b>{{ s.label }}:</b><span>{{ s.name }}</span></div>
+
+        <table class="inv-table">
+          <tbody>
+            <tr><td>Method</td><td class="num">{{ s.method }}</td></tr>
+            @if (s.reference) { <tr><td>Reference</td><td class="num">{{ s.reference }}</td></tr> }
+            @if (s.note) { <tr><td>Note</td><td class="num">{{ s.note }}</td></tr> }
+          </tbody>
+        </table>
+
+        <div class="inv-totals">
+          <div class="inv-row inv-grand"><span>Amount</span><span>Rs. {{ s.amount | number:'1.0-2' }}</span></div>
+          @if (s.balance != null) {
+            <div class="inv-row inv-due">
+              <span>{{ s.balance < 0 ? 'Advance' : 'Balance Due' }}</span>
+              <span>Rs. {{ (s.balance < 0 ? -s.balance : s.balance) | number:'1.0-2' }}</span>
+            </div>
+          }
+        </div>
+
+        <div class="inv-bottom">
+          <div class="inv-sign-box">
+            <div class="inv-sign-line"></div>
+            <span>Receiver's Signature</span>
           </div>
-        }
+          <div class="inv-sign-box">
+            <div class="inv-sign-line"></div>
+            <span>Authorized Signature</span>
+          </div>
+        </div>
+
+        <div class="inv-note">
+          This is a computer generated slip. | Zahra Collection | M.Sohail | 0324-2941974
+        </div>
       </div>
 
- <div class="inv-bottom">
-  <div class="inv-sign-box">
-    <div class="inv-sign-line"></div>
-    <span>Receiver's Signature</span>
-  </div>
-  <div class="inv-sign-box">
-    <div class="inv-sign-line"></div>
-    <span>Authorized Signature</span>
-  </div>
-</div>
-
-<div class="inv-note">
-  <div>This is a computer generated slip.</div>
-  <div>Zahra Collection | M.Sohail | 0324-2941974</div>
-</div>
-    </div>
+      @if (copy === 'OFFICE') {
+        <div class="cut-line"><span>✂ Cut here</span></div>
+      }
+    }
   </div>
 }
 </div>

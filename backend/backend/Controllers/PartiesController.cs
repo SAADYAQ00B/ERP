@@ -57,6 +57,8 @@ namespace backend.Controllers
 					return Conflict(new { message = "Phone Number already exists. Plz try again" });
 				}
 
+				parties.Id = 0;
+				parties.IsActive = true;
 				parties.Name = parties.Name.Trim();
 				parties.Phone = phone;
 				parties.Address = parties.Address?.Trim();
@@ -97,34 +99,33 @@ namespace backend.Controllers
 
 
 		[HttpGet("search")]
-
 		public async Task<IActionResult> searching([FromQuery] string? keyword)
 		{
-			try{
-			if(string.IsNullOrWhiteSpace(keyword))
+			try
 			{
-					return Ok(new { message = "Plz Enter A Name Or Phone" });
-			}
+				if (string.IsNullOrWhiteSpace(keyword))
+				{
+					return BadRequest(new { message = "Please Enter A Name Or Phone" });
+				}
 
 				keyword = keyword.Trim();
 
 				var results = await _context.Parties
-				.AsNoTracking()
-				.Where(p => p.Name.Contains(keyword) || p.Phone.Contains(keyword))
-				.ToListAsync();
+					.AsNoTracking()
+					.Where(p => p.Name.Contains(keyword) || p.Phone.Contains(keyword))
+					.ToListAsync();
 
-				if(results.Count == 0)
+				if (results.Count == 0)
 				{
-					return Ok(new { message = "No Parties Found" });
+					return NotFound(new { message = "No Parties Found" });
 				}
 
 				return Ok(results);
-
 			}
-			catch(Exception ex)
+			catch (Exception ex)
 			{
-				_logger.LogError(ex, "Error While Searching the Parties  with Keyword {keyword}",keyword);
-				return Ok(new { message = "Search Failed. Plz Try Again!" });
+				_logger.LogError(ex, "Error While Searching Parties with Keyword {keyword}", keyword);
+				return StatusCode(500, new { message = "Search Failed. Please Try Again!" });
 			}
 		}
 

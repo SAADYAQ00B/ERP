@@ -82,57 +82,99 @@ namespace backend.Controllers
 		[HttpGet("GET")]
 		public async Task<IActionResult> GetAll([FromQuery] string status = "active")
 		{
-			var query = _context.FabricPurchases.AsNoTracking();
-			if (status == "active") query = query.Where(p => p.IsActive);
-			else if (status == "deactive") query = query.Where(p => !p.IsActive);
+			try
+			{
+				var query = _context.FabricPurchases.AsNoTracking();
+				if (status == "active") query = query.Where(p => p.IsActive);
+				else if (status == "deactive") query = query.Where(p => !p.IsActive);
 
-			var list = await query
-				.OrderByDescending(p => p.Id)
-				.Select(p => new
+				// 1. Pehle totals ek hi dafa GroupBy se nikal lo (NO nested subqueries!)
+				var issuedMap = await _context.FabricIssues.AsNoTracking()
+					.GroupBy(x => x.FabricPurchaseItemId)
+					.Select(g => new { g.Key, Qty = g.Sum(x => x.Quantity) })
+					.ToDictionaryAsync(x => x.Key, x => x.Qty);
+
+				var retSupMap = await _context.FabricReturns.AsNoTracking()
+					.Where(x => x.FabricIssueId != null)
+					.GroupBy(x => x.FabricPurchaseItemId)
+					.Select(g => new { g.Key, Qty = g.Sum(x => x.Quantity) })
+					.ToDictionaryAsync(x => x.Key, x => x.Qty);
+
+				var retFabMap = await _context.FabricReturns.AsNoTracking()
+					.Where(x => x.FabricIssueId == null)
+					.GroupBy(x => x.FabricPurchaseItemId)
+					.Select(g => new { g.Key, Qty = g.Sum(x => x.Quantity) })
+					.ToDictionaryAsync(x => x.Key, x => x.Qty);
+
+				// 2. Ab simple flat query se purchases + items le aao
+				var purchases = await query
+					.OrderByDescending(p => p.Id)
+					.Select(p => new
+					{
+						p.Id,
+						p.IsActive,
+						p.FabricSupplierId,
+						p.UomId,
+						SupplierName = p.FabricSupplier != null ? p.FabricSupplier.Name : "",
+						p.FabricName,
+						p.Category,
+						Unit = p.Uom != null ? p.Uom.um : "",
+						p.TotalAmount,
+						p.Type,
+						p.PurcahseDate,
+						Items = p.Items.Select(i => new
+						{
+							i.Id,
+							i.Colour,
+							i.Size,
+							i.Quantity,
+							i.PurchaseRate
+						}).ToList()
+					})
+					.ToListAsync();
+
+				// 3. Memory mein instant Dictionary lookup (0.1 ms!)
+				var list = purchases.Select(p => new
 				{
 					p.Id,
 					p.IsActive,
 					p.FabricSupplierId,
 					p.UomId,
-					SupplierName = p.FabricSupplier!.Name,
+					p.SupplierName,
 					p.FabricName,
 					p.Category,
-					Unit = p.Uom!.um,
+					p.Unit,
 					p.TotalAmount,
 					p.Type,
 					p.PurcahseDate,
 					TotalQuantity = p.Items.Sum(i => i.Quantity),
 					Colours = p.Items.Count,
-					Items = p.Items.Select(i => new
+					Items = p.Items.Select(i =>
 					{
-						i.Id,
-						i.Colour,
-						i.Size,
-						i.Quantity,
-						i.PurchaseRate,
-						Issued = _context.FabricIssues.Where(x => x.FabricPurchaseItemId == i.Id)
-							.Sum(x => (decimal?)x.Quantity) ?? 0,
-						ReturnedBySupplier = _context.FabricReturns.Where(x => x.FabricPurchaseItemId == i.Id && x.FabricIssueId != null)
-							.Sum(x => (decimal?)x.Quantity) ?? 0,
-						ReturnedToFabricSupplier = _context.FabricReturns.Where(x => x.FabricPurchaseItemId == i.Id && x.FabricIssueId == null)
-							.Sum(x => (decimal?)x.Quantity) ?? 0
-					})
-					.Select(x => new
-					{
-						x.Id,
-						x.Colour,
-						x.Size,
-						x.Quantity,
-						x.PurchaseRate,
-						x.Issued,
-						x.ReturnedBySupplier,
-						x.ReturnedToFabricSupplier,
-						Remaining = x.Quantity - x.Issued + x.ReturnedBySupplier - x.ReturnedToFabricSupplier
+						var issued = issuedMap.GetValueOrDefault(i.Id);
+						var returnedBySupplier = retSupMap.GetValueOrDefault(i.Id);
+						var returnedToFabricSupplier = retFabMap.GetValueOrDefault(i.Id);
+						return new
+						{
+							i.Id,
+							i.Colour,
+							i.Size,
+							i.Quantity,
+							i.PurchaseRate,
+							Issued = issued,
+							ReturnedBySupplier = returnedBySupplier,
+							ReturnedToFabricSupplier = returnedToFabricSupplier,
+							Remaining = i.Quantity - issued + returnedBySupplier - returnedToFabricSupplier
+						};
 					}).ToList()
-				})
-				.ToListAsync();
+				}).ToList();
 
-			return Ok(list);
+				return Ok(list);
+			}
+			catch (Exception)
+			{
+				return StatusCode(500, new { message = "Could Not Load Fabric Purchases" });
+			}
 		}
 
 		[HttpPut("Edit/{id}")]
@@ -266,41 +308,57 @@ namespace backend.Controllers
 		[HttpGet("Issues")]
 		public async Task<IActionResult> Issues([FromQuery] int? supplierId)
 		{
-			var list = await _context.FabricIssues.AsNoTracking()
-				.Where(x => supplierId == null || x.SupplierId == supplierId)
-				.OrderByDescending(x => x.Id)
-				.Select(x => new
-				{
-					x.Id,
-					x.SupplierId,
-					SupplierName = x.Supplier!.Name,
-					x.FabricPurchaseItemId,
-					x.FabricPurchaseItem!.FabricPurchase!.FabricName,
-					x.FabricPurchaseItem.Colour,
-					x.Quantity,
-					x.Rate,
-					x.IsApproved,
-					x.Date,
-					Returned = _context.FabricReturns.Where(r => r.FabricIssueId == x.Id)
-						.Sum(r => (decimal?)r.Quantity) ?? 0
-				})
-				.ToListAsync();
-
-			return Ok(list.Select(x => new
+			try
 			{
-				x.Id,
-				x.SupplierId,
-				x.SupplierName,
-				x.FabricPurchaseItemId,
-				x.FabricName,
-				x.Colour,
-				x.Quantity,
-				x.Returned,
-				x.Rate,
-				x.IsApproved,
-				x.Date,
-				Amount = (x.Quantity - x.Returned) * x.Rate
-			}));
+				var retByIssue = await _context.FabricReturns.AsNoTracking()
+					.Where(r => r.FabricIssueId != null)
+					.GroupBy(r => r.FabricIssueId!.Value)
+					.Select(g => new { g.Key, Qty = g.Sum(r => r.Quantity) })
+					.ToDictionaryAsync(x => x.Key, x => x.Qty);
+
+				var list = await _context.FabricIssues.AsNoTracking()
+					.Where(x => supplierId == null || x.SupplierId == supplierId)
+					.OrderByDescending(x => x.Id)
+					.Select(x => new
+					{
+						x.Id,
+						x.SupplierId,
+						SupplierName = x.Supplier != null ? x.Supplier.Name : "",
+						x.FabricPurchaseItemId,
+						FabricName = x.FabricPurchaseItem != null && x.FabricPurchaseItem.FabricPurchase != null
+							? x.FabricPurchaseItem.FabricPurchase.FabricName : "",
+						Colour = x.FabricPurchaseItem != null ? x.FabricPurchaseItem.Colour : "",
+						x.Quantity,
+						x.Rate,
+						x.IsApproved,
+						x.Date
+					})
+					.ToListAsync();
+
+				return Ok(list.Select(x =>
+				{
+					var returned = retByIssue.GetValueOrDefault(x.Id);
+					return new
+					{
+						x.Id,
+						x.SupplierId,
+						x.SupplierName,
+						x.FabricPurchaseItemId,
+						x.FabricName,
+						x.Colour,
+						x.Quantity,
+						Returned = returned,
+						x.Rate,
+						x.IsApproved,
+						x.Date,
+						Amount = (x.Quantity - returned) * x.Rate
+					};
+				}));
+			}
+			catch (Exception)
+			{
+				return StatusCode(500, new { message = "Could Not Load Fabric Issues" });
+			}
 		}
 
 		[HttpPut("Issue/Approve/{id}")]
@@ -400,16 +458,20 @@ namespace backend.Controllers
 			{
 				var item = await _context.FabricPurchaseItems.Include(i => i.FabricPurchase)
 					.FirstOrDefaultAsync(i => i.Id == dto.FabricPurchaseItemId);
-				if (item == null) return Fail("Valid Fabric Is Required");
+				if (item == null || item.FabricPurchase == null) return Fail("Valid Fabric Is Required");
+
+				if (item.PurchaseRate == null || item.PurchaseRate <= 0)
+					return Fail("Set Purchase Rate In Edit First Before Returning To Fabric Supplier");
 
 				var stock = await Stock(item);
 				if (dto.Quantity > stock) return Fail($"Not Enough Stock. Available: {stock}");
 
-				record.FabricPurchaseItemId = item.Id;
-				record.Rate = item.PurchaseRate ?? 0;
+				var fabricSupplier = await _context.FabricSupplier.FindAsync(item.FabricPurchase.FabricSupplierId);
+				if (fabricSupplier == null) return Fail("Fabric Supplier Not Found");
 
-				var fabricSupplier = await _context.FabricSupplier.FindAsync(item.FabricPurchase!.FabricSupplierId);
-				fabricSupplier!.OpeningBalance -= dto.Quantity * record.Rate;
+				record.FabricPurchaseItemId = item.Id;
+				record.Rate = item.PurchaseRate.Value;
+				fabricSupplier.OpeningBalance -= dto.Quantity * record.Rate;
 			}
 
 			_context.FabricReturns.Add(record);

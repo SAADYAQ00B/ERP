@@ -12,8 +12,7 @@ export class Stockservice {
   getfabric(status: string = 'active') { return this.http.get(`${this.url}/GET?status=${status}`); }
   deactivatefabric(id: number) { return this.http.put(`${this.url}/Deactivate/${id}`, {}); }
   activatefabric(id: number) { return this.http.put(`${this.url}/Activate/${id}`, {}); }
-  deleteitem(itemId: number) { return this.http.delete(`${this.url}/DeleteItem/${itemId}`); }
-
+ 
   getissues() { return this.http.get(`${this.url}/Issues`); }
   issuefabric(data: any) { return this.http.post(`${this.url}/Issue`, data); }
   editissue(id: number, data: any) { return this.http.put(`${this.url}/Issue/Edit/${id}`, data); }

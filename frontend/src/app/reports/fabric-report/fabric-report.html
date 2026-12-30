@@ -4,16 +4,45 @@
     <p>Fabric in stock, issued to suppliers and fabric supplier balances</p>
   </div>
 
+  <!-- ===== Filters ===== -->
   <div class="filter-bar">
-    <dx-select-box [dataSource]="suppliers()" valueExpr="id" displayExpr="name" placeholder="All suppliers"
-      [showClearButton]="true" [width]="220" (onValueChanged)="supplierId.set($event.value)"></dx-select-box>
-    <dx-date-box placeholder="From date" type="date" displayFormat="dd MMM yyyy" dateSerializationFormat="yyyy-MM-dd"
-      [showClearButton]="true" (onValueChanged)="fromDate.set($event.value)"></dx-date-box>
-    <dx-date-box placeholder="To date" type="date" displayFormat="dd MMM yyyy" dateSerializationFormat="yyyy-MM-dd"
-      [showClearButton]="true" (onValueChanged)="toDate.set($event.value)"></dx-date-box>
+    <dx-select-box
+      [dataSource]="suppliers()"
+      valueExpr="id"
+      displayExpr="name"
+      placeholder="All fabric suppliers"
+      [searchEnabled]="true"
+      [showClearButton]="true"
+      [width]="220"
+      [value]="supplierId()"
+      (onValueChanged)="supplierId.set($event.value)"
+    ></dx-select-box>
+
+    <dx-date-box
+      placeholder="From date"
+      type="date"
+      displayFormat="dd MMM yyyy"
+      dateSerializationFormat="yyyy-MM-dd"
+      [showClearButton]="true"
+      [value]="fromDate()"
+      (onValueChanged)="fromDate.set($event.value)"
+    ></dx-date-box>
+
+    <dx-date-box
+      placeholder="To date"
+      type="date"
+      displayFormat="dd MMM yyyy"
+      dateSerializationFormat="yyyy-MM-dd"
+      [showClearButton]="true"
+      [value]="toDate()"
+      (onValueChanged)="toDate.set($event.value)"
+    ></dx-date-box>
+
     <dx-button text="Show" type="default" (onClick)="load()"></dx-button>
+    <dx-button text="Reset" stylingMode="outlined" (onClick)="clearFilters()"></dx-button>
   </div>
 
+  <!-- ===== KPI Cards ===== -->
   <div class="cards">
     @for (c of cards(); track c.label) {
       <div class="card">
@@ -23,153 +52,202 @@
     }
   </div>
 
-  <div class="charts">
-    <div class="card">
-      <h4>Fabric taken by suppliers</h4>
-      <p class="card-sub">Top 5 suppliers by amount</p>
-      <ul class="rank">
-        @for (r of topSuppliers(); track r.name) {
-          <li>
-            <div class="rank-row">
-              <span class="rank-no">{{ $index + 1 | number:'2.0-0' }}</span>
-              <span class="rank-name">{{ r.name }}</span>
-              <span class="rank-amt">Rs. {{ r.value | number }}</span>
-            </div>
-            <div class="bar"><i [style.width.%]="r.value / topSuppliers()[0].value * 100"></i></div>
-          </li>
-        } @empty {
-          <li class="card-sub">No fabric issued yet</li>
+  <!-- ===== Tabs ===== -->
+  <div class="fr-tabs">
+    @for (t of tabs; track t.id) {
+      <button
+        type="button"
+        class="fr-tab"
+        [class.active]="tab() === t.id"
+        (click)="tab.set(t.id)"
+      >
+        <span>{{ t.label }}</span>
+        @if (tabCount(t.id) !== null) {
+          <b class="fr-tab-count">{{ tabCount(t.id) }}</b>
         }
-      </ul>
-    </div>
+      </button>
+    }
+  </div>
 
-    <div class="card">
-      <h4>Stock value by fabric</h4>
-      <p class="card-sub">Top 5 fabrics still in stock</p>
-      <ul class="rank">
-        @for (r of topFabrics(); track r.name) {
-          <li>
-            <div class="rank-row">
-              <span class="rank-no">{{ $index + 1 | number:'2.0-0' }}</span>
-              <span class="rank-name">{{ r.name }}</span>
-              <span class="rank-amt">Rs. {{ r.value | number }}</span>
-            </div>
-            <div class="bar"><i [style.width.%]="r.value / topFabrics()[0].value * 100"></i></div>
-          </li>
-        } @empty {
-          <li class="card-sub">No stock</li>
-        }
-      </ul>
-    </div>
-
-    <div class="card">
-      <h4>Fabric usage</h4>
-      <p class="card-sub">Remaining, issued and sent back</p>
-      @let u = usage();
-      <div class="donut-wrap">
-        <div class="donut" [style.--cash]="u.remaining + '%'" [style.--upto]="(u.remaining + u.issued) + '%'">
-          <div class="donut-hole">
-            <strong>{{ u.purchased | number }}</strong>
-            <span>purchased</span>
-          </div>
-        </div>
-        <ul class="legend">
-          <li>
-            <div class="legend-label"><i class="dot dot-dark"></i>Remaining</div>
-            <div class="legend-value">{{ u.remaining | number:'1.0-0' }}%</div>
-          </li>
-          <li>
-            <div class="legend-label"><i class="dot dot-lime"></i>Issued</div>
-            <div class="legend-value">{{ u.issued | number:'1.0-0' }}%</div>
-          </li>
-          <li>
-            <div class="legend-label"><i class="dot dot-red"></i>Sent back</div>
-            <div class="legend-value">{{ u.sentBack | number:'1.0-0' }}%</div>
-          </li>
+  <!-- ===== TAB 1: OVERVIEW (CHARTS ONLY) ===== -->
+  @if (tab() === 'overview') {
+    <div class="charts">
+      <div class="card">
+        <h4>Fabric taken by suppliers</h4>
+        <p class="card-sub">Top 5 suppliers by amount</p>
+        <ul class="rank">
+          @for (r of topSuppliers(); track r.name) {
+            <li>
+              <div class="rank-row">
+                <span class="rank-no">{{ $index + 1 | number:'2.0-0' }}</span>
+                <span class="rank-name">{{ r.name }}</span>
+                <span class="rank-amt">Rs. {{ r.value | number }}</span>
+              </div>
+              <div class="bar"><i [style.width.%]="r.value / (topSuppliers()[0].value || 1) * 100"></i></div>
+            </li>
+          } @empty {
+            <li class="card-sub">No fabric issued yet</li>
+          }
         </ul>
       </div>
-    </div>
 
-    <div class="card">
-      <h4>Approval status</h4>
-      <p class="card-sub">Approved and pending amount</p>
-      @let a = approval();
-      <div class="donut-wrap">
-        <div class="donut" [style.--cash]="a.percent + '%'">
-          <div class="donut-hole">
-            <strong>{{ a.total | number }}</strong>
-            <span>total issued (Rs)</span>
-          </div>
-        </div>
-        <ul class="legend">
-          <li>
-            <div class="legend-label"><i class="dot dot-dark"></i>Approved</div>
-            <div class="legend-value">{{ a.percent | number:'1.0-0' }}%</div>
-          </li>
-          <li>
-            <div class="legend-label"><i class="dot dot-lime"></i>Pending</div>
-            <div class="legend-value">{{ (a.total ? 100 - a.percent : 0) | number:'1.0-0' }}%</div>
-          </li>
+      <div class="card">
+        <h4>Stock value by fabric</h4>
+        <p class="card-sub">Top 5 fabrics still in stock</p>
+        <ul class="rank">
+          @for (r of topFabrics(); track r.name) {
+            <li>
+              <div class="rank-row">
+                <span class="rank-no">{{ $index + 1 | number:'2.0-0' }}</span>
+                <span class="rank-name">{{ r.name }}</span>
+                <span class="rank-amt">Rs. {{ r.value | number }}</span>
+              </div>
+              <div class="bar"><i [style.width.%]="r.value / (topFabrics()[0].value || 1) * 100"></i></div>
+            </li>
+          } @empty {
+            <li class="card-sub">No stock</li>
+          }
         </ul>
       </div>
+
+      <div class="card">
+        <h4>Fabric usage</h4>
+        <p class="card-sub">Remaining, issued and sent back</p>
+        @let u = usage();
+        <div class="donut-wrap">
+          <div class="donut" [style.--cash]="u.remaining + '%'" [style.--upto]="(u.remaining + u.issued) + '%'">
+            <div class="donut-hole">
+              <strong>{{ u.purchased | number }}</strong>
+              <span>purchased</span>
+            </div>
+          </div>
+          <ul class="legend">
+            <li>
+              <div class="legend-label"><i class="dot dot-dark"></i>Remaining</div>
+              <div class="legend-value">{{ u.remaining | number:'1.0-0' }}%</div>
+            </li>
+            <li>
+              <div class="legend-label"><i class="dot dot-lime"></i>Issued</div>
+              <div class="legend-value">{{ u.issued | number:'1.0-0' }}%</div>
+            </li>
+            <li>
+              <div class="legend-label"><i class="dot dot-red"></i>Sent back</div>
+              <div class="legend-value">{{ u.sentBack | number:'1.0-0' }}%</div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4>Approval status</h4>
+        <p class="card-sub">Approved and pending amount</p>
+        @let a = approval();
+        <div class="donut-wrap">
+          <div class="donut" [style.--cash]="a.percent + '%'">
+            <div class="donut-hole">
+              <strong>{{ a.total | number }}</strong>
+              <span>total issued (Rs)</span>
+            </div>
+          </div>
+          <ul class="legend">
+            <li>
+              <div class="legend-label"><i class="dot dot-dark"></i>Approved</div>
+              <div class="legend-value">{{ a.percent | number:'1.0-0' }}%</div>
+            </li>
+            <li>
+              <div class="legend-label"><i class="dot dot-lime"></i>Pending</div>
+              <div class="legend-value">{{ (a.total ? 100 - a.percent : 0) | number:'1.0-0' }}%</div>
+            </li>
+          </ul>
+        </div>
+      </div>
     </div>
-  </div>
+  }
 
-  <div class="card grid-card">
-    <h4>Fabric issued to suppliers</h4>
-    <dx-data-grid [dataSource]="data().issues" [showBorders]="true" [columnAutoWidth]="true"
-      (onExporting)="onExporting($event, 'Fabric_Issues')">
-      <dxo-data-grid-export [enabled]="true" [formats]="['xlsx', 'pdf']"></dxo-data-grid-export>
-      <dxo-search-panel [visible]="true" [width]="250" placeholder="Search ..."></dxo-search-panel>
-      <dxo-paging [pageSize]="10"></dxo-paging>
-      <dxo-pager [visible]="true" [showInfo]="true"></dxo-pager>
-      <dxi-column dataField="supplierName" caption="Supplier"></dxi-column>
-      <dxi-column dataField="date" caption="Date" dataType="date" format="dd MMM yyyy"></dxi-column>
-      <dxi-column dataField="fabricName" caption="Fabric"></dxi-column>
-      <dxi-column dataField="colour" caption="Colour"></dxi-column>
-      <dxi-column dataField="unit" caption="Unit"></dxi-column>
-      <dxi-column dataField="quantity" caption="Issued" dataType="number" format="#,##0.##"></dxi-column>
-      <dxi-column dataField="returned" caption="Returned" dataType="number" format="#,##0.##"></dxi-column>
-      <dxi-column dataField="rate" caption="Rate" dataType="number" format="#,##0.##"></dxi-column>
-      <dxi-column dataField="amount" caption="Amount" dataType="number" format="#,##0.##"></dxi-column>
-      <dxi-column dataField="status" caption="Status"></dxi-column>
-    </dx-data-grid>
-  </div>
+  <!-- ===== TAB 2: ISSUED TO SUPPLIERS ===== -->
+  @if (tab() === 'issues') {
+    <div class="card grid-card">
+      <dx-data-grid
+        [dataSource]="data().issues"
+        [showBorders]="true"
+        [columnAutoWidth]="true"
+        [allowColumnResizing]="true"
+        (onExporting)="onExporting($event, 'Fabric_Issues')"
+      >
+        <dxo-data-grid-export [enabled]="true" [formats]="['xlsx', 'pdf']"></dxo-data-grid-export>
+        <dxo-search-panel [visible]="true" [width]="250" placeholder="Search issues..."></dxo-search-panel>
+        <dxo-paging [pageSize]="15"></dxo-paging>
+        <dxo-pager [visible]="true" [showPageSizeSelector]="true" [allowedPageSizes]="[15, 30, 50]" [showInfo]="true" [showNavigationButtons]="true"></dxo-pager>
+        <dxi-column dataField="supplierName" caption="Supplier"></dxi-column>
+        <dxi-column dataField="date" caption="Date" dataType="date" format="dd MMM yyyy"></dxi-column>
+        <dxi-column dataField="fabricName" caption="Fabric"></dxi-column>
+        <dxi-column dataField="colour" caption="Colour"></dxi-column>
+        <dxi-column dataField="unit" caption="Unit"></dxi-column>
+        <dxi-column dataField="quantity" caption="Issued" dataType="number" format="#,##0.##"></dxi-column>
+        <dxi-column dataField="returned" caption="Returned" dataType="number" format="#,##0.##"></dxi-column>
+        <dxi-column dataField="rate" caption="Rate" dataType="number" format="#,##0.##"></dxi-column>
+        <dxi-column dataField="amount" caption="Amount" dataType="number" format="#,##0.##"></dxi-column>
+        <dxi-column dataField="status" caption="Status" cellTemplate="statusTpl"></dxi-column>
 
-  <div class="card grid-card">
-    <h4>Fabric stock</h4>
-    <dx-data-grid [dataSource]="data().stock" [showBorders]="true" [columnAutoWidth]="true"
-      (onExporting)="onExporting($event, 'Fabric_Stock')">
-      <dxo-data-grid-export [enabled]="true" [formats]="['xlsx', 'pdf']"></dxo-data-grid-export>
-      <dxo-search-panel [visible]="true" [width]="250" placeholder="Search ..."></dxo-search-panel>
-      <dxo-paging [pageSize]="10"></dxo-paging>
-      <dxo-pager [visible]="true" [showInfo]="true"></dxo-pager>
-      <dxi-column dataField="fabricName" caption="Fabric"></dxi-column>
-      <dxi-column dataField="colour" caption="Colour"></dxi-column>
-      <dxi-column dataField="fabricSupplier" caption="Fabric Supplier"></dxi-column>
-      <dxi-column dataField="unit" caption="Unit"></dxi-column>
-      <dxi-column dataField="purchased" caption="Purchased" dataType="number" format="#,##0.##"></dxi-column>
-      <dxi-column dataField="given" caption="Issued" dataType="number" format="#,##0.##"></dxi-column>
-      <dxi-column dataField="sentBack" caption="Sent Back" dataType="number" format="#,##0.##"></dxi-column>
-      <dxi-column dataField="remaining" caption="Remaining" dataType="number" format="#,##0.##"></dxi-column>
-      <dxi-column dataField="value" caption="Value" dataType="number" format="#,##0.##"></dxi-column>
-    </dx-data-grid>
-  </div>
+        <div *dxTemplate="let cell of 'statusTpl'">
+          @if (cell.value === 'Approved') {
+            <span class="badge badge-available">Approved</span>
+          } @else {
+            <span class="badge badge-low">Pending</span>
+          }
+        </div>
+      </dx-data-grid>
+    </div>
+  }
 
-  <div class="card grid-card">
-    <h4>Fabric supplier accounts</h4>
-    <dx-data-grid [dataSource]="data().fabricSuppliers" [showBorders]="true" [columnAutoWidth]="true"
-      (onExporting)="onExporting($event, 'Fabric_Suppliers')">
-      <dxo-data-grid-export [enabled]="true" [formats]="['xlsx', 'pdf']"></dxo-data-grid-export>
-      <dxo-search-panel [visible]="true" [width]="250" placeholder="Search ..."></dxo-search-panel>
-      <dxo-paging [pageSize]="10"></dxo-paging>
-      <dxo-pager [visible]="true" [showInfo]="true"></dxo-pager>
-      <dxi-column dataField="name" caption="Fabric Supplier"></dxi-column>
-      <dxi-column dataField="phone" caption="Phone"></dxi-column>
-      <dxi-column dataField="purchased" caption="Purchased" dataType="number" format="#,##0.##"></dxi-column>
-      <dxi-column dataField="returned" caption="Returned" dataType="number" format="#,##0.##"></dxi-column>
-      <dxi-column dataField="paid" caption="Paid" dataType="number" format="#,##0.##"></dxi-column>
-      <dxi-column dataField="remaining" caption="Balance" dataType="number" format="#,##0.##"></dxi-column>
-    </dx-data-grid>
-  </div>
+  <!-- ===== TAB 3: FABRIC STOCK ===== -->
+  @if (tab() === 'stock') {
+    <div class="card grid-card">
+      <dx-data-grid
+        [dataSource]="data().stock"
+        [showBorders]="true"
+        [columnAutoWidth]="true"
+        [allowColumnResizing]="true"
+        (onExporting)="onExporting($event, 'Fabric_Stock')"
+      >
+        <dxo-data-grid-export [enabled]="true" [formats]="['xlsx', 'pdf']"></dxo-data-grid-export>
+        <dxo-search-panel [visible]="true" [width]="250" placeholder="Search stock..."></dxo-search-panel>
+        <dxo-paging [pageSize]="15"></dxo-paging>
+        <dxo-pager [visible]="true" [showPageSizeSelector]="true" [allowedPageSizes]="[15, 30, 50]" [showInfo]="true" [showNavigationButtons]="true"></dxo-pager>
+        <dxi-column dataField="fabricName" caption="Fabric"></dxi-column>
+        <dxi-column dataField="colour" caption="Colour"></dxi-column>
+        <dxi-column dataField="fabricSupplier" caption="Fabric Supplier"></dxi-column>
+        <dxi-column dataField="unit" caption="Unit"></dxi-column>
+        <dxi-column dataField="purchased" caption="Purchased" dataType="number" format="#,##0.##"></dxi-column>
+        <dxi-column dataField="given" caption="Issued" dataType="number" format="#,##0.##"></dxi-column>
+        <dxi-column dataField="sentBack" caption="Sent Back" dataType="number" format="#,##0.##"></dxi-column>
+        <dxi-column dataField="remaining" caption="Remaining" dataType="number" format="#,##0.##"></dxi-column>
+        <dxi-column dataField="value" caption="Value" dataType="number" format="#,##0.##"></dxi-column>
+      </dx-data-grid>
+    </div>
+  }
+
+  <!-- ===== TAB 4: SUPPLIER ACCOUNTS ===== -->
+  @if (tab() === 'suppliers') {
+    <div class="card grid-card">
+      <dx-data-grid
+        [dataSource]="data().fabricSuppliers"
+        [showBorders]="true"
+        [columnAutoWidth]="true"
+        [allowColumnResizing]="true"
+        (onExporting)="onExporting($event, 'Fabric_Suppliers')"
+      >
+        <dxo-data-grid-export [enabled]="true" [formats]="['xlsx', 'pdf']"></dxo-data-grid-export>
+        <dxo-search-panel [visible]="true" [width]="250" placeholder="Search supplier..."></dxo-search-panel>
+        <dxo-paging [pageSize]="15"></dxo-paging>
+        <dxo-pager [visible]="true" [showPageSizeSelector]="true" [allowedPageSizes]="[15, 30, 50]" [showInfo]="true" [showNavigationButtons]="true"></dxo-pager>
+        <dxi-column dataField="name" caption="Fabric Supplier"></dxi-column>
+        <dxi-column dataField="phone" caption="Phone"></dxi-column>
+        <dxi-column dataField="purchased" caption="Purchased" dataType="number" format="#,##0.##"></dxi-column>
+        <dxi-column dataField="returned" caption="Returned" dataType="number" format="#,##0.##"></dxi-column>
+        <dxi-column dataField="paid" caption="Paid" dataType="number" format="#,##0.##"></dxi-column>
+        <dxi-column dataField="remaining" caption="Balance" dataType="number" format="#,##0.##"></dxi-column>
+      </dx-data-grid>
+    </div>
+  }
 </div>

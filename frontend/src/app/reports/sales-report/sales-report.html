@@ -23,9 +23,10 @@
       <h2>{{ c.prefix }}{{ c.value | number }}</h2>
 
       <!-- NAYA: sirf Cash aur Credit card me -->
-      @if ($index === 1 || $index === 2) {
-        <small>{{ c.value / (data().summary.cashReceived + data().summary.creditSales) * 100 | number:'1.0-0' }}% of total sales</small>
-      }
+    @if ($index === 1 || $index === 2) {
+  @let totalSales = (data().summary.cashReceived ?? 0) + (data().summary.creditSales ?? 0);
+  <small>{{ (totalSales ? (c.value ?? 0) / totalSales * 100 : 0) | number:'1.0-0' }}% of total sales</small>
+}
     </div>
   }
 </div>

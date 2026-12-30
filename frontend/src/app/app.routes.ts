@@ -26,7 +26,6 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
-          {path: '', component:Dashboard},
     {path:'um', component:Uoms},
     {path: 'supplier', component:Supp},
     {path: 'fabricsupplier', component:fabricsupplier},

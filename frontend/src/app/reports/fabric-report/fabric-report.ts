@@ -1,19 +1,39 @@
 import { Component, computed, OnInit, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
-import { DxButtonModule, DxDataGridModule, DxDateBoxModule, DxSelectBoxModule } from 'devextreme-angular';
+import {
+  DxButtonModule,
+  DxDataGridModule,
+  DxDateBoxModule,
+  DxSelectBoxModule,
+} from 'devextreme-angular';
 import { Reportservice } from '../../reportservice';
 import { FabricSupplierservice } from '../../fabric-supplier-service';
+import { NotifyService } from '../../notifyservice';
 import { exportGrid, rs, dateRange } from '../../export-helper';
-import { fabricsupplier } from '../../fabricsupplier/fabricsupplier';
+
+type ReportTab = 'overview' | 'issues' | 'stock' | 'suppliers';
 
 @Component({
   selector: 'app-fabric-report',
   imports: [DxSelectBoxModule, DxDateBoxModule, DxButtonModule, DxDataGridModule, DecimalPipe],
   templateUrl: './fabric-report.html',
+  styleUrl: './fabric-report.css',
 })
 export class FabricReport implements OnInit {
-  constructor(private report: Reportservice, private supp:FabricSupplierservice) {}
+  constructor(
+    private report: Reportservice,
+    private supp: FabricSupplierservice,
+    private notify: NotifyService
+  ) {}
+
+  tab = signal<ReportTab>('overview');
+  tabs: { id: ReportTab; label: string }[] = [
+    { id: 'overview', label: 'Overview' },
+    { id: 'issues', label: 'Issued to Suppliers' },
+    { id: 'stock', label: 'Fabric Stock' },
+    { id: 'suppliers', label: 'Supplier Accounts' },
+  ];
 
   data = signal<any>({ summary: {}, stock: [], issues: [], fabricSuppliers: [] });
   suppliers = signal<any[]>([]);
@@ -31,30 +51,34 @@ export class FabricReport implements OnInit {
     ];
   });
 
-  // top 5 suppliers by issued amount
   topSuppliers = computed(() => this.topFive(this.data().issues, 'supplierName', 'amount'));
-
-  // top 5 fabrics by value still in stock
   topFabrics = computed(() => this.topFive(this.data().stock, 'fabricName', 'value'));
 
   approval = computed(() => {
     const { approved = 0, pending = 0 } = this.data().summary;
     const total = approved + pending;
-    return { total, percent: total ? approved / total * 100 : 0 };
+    return { total, percent: total ? (approved / total) * 100 : 0 };
   });
 
-  // how much fabric was purchased, issued and is still in stock
   usage = computed(() => {
-    const sum = (key: string) => this.data().stock.reduce((t: number, x: any) => t + x[key], 0);
+    const sum = (key: string) => this.data().stock.reduce((t: number, x: any) => t + (x[key] ?? 0), 0);
     const purchased = sum('purchased');
-    const issued = purchased ? sum('given') / purchased * 100 : 0;
-    const sentBack = purchased ? sum('sentBack') / purchased * 100 : 0;
-    return { purchased, issued, sentBack, remaining: purchased ? 100 - issued - sentBack : 0 };
+    const issued = purchased ? (sum('given') / purchased) * 100 : 0;
+    const sentBack = purchased ? (sum('sentBack') / purchased) * 100 : 0;
+    const remaining = purchased ? Math.max(100 - issued - sentBack, 0) : 0;
+    return { purchased, issued, sentBack, remaining };
   });
+
+  tabCount(id: ReportTab): number | null {
+    if (id === 'issues') return this.data().issues.length;
+    if (id === 'stock') return this.data().stock.length;
+    if (id === 'suppliers') return this.data().fabricSuppliers.length;
+    return null;
+  }
 
   private topFive(list: any[], nameKey: string, valueKey: string) {
     const totals: Record<string, number> = {};
-    for (const x of list) totals[x[nameKey]] = (totals[x[nameKey]] ?? 0) + x[valueKey];
+    for (const x of list) totals[x[nameKey]] = (totals[x[nameKey]] ?? 0) + (x[valueKey] ?? 0);
     return Object.entries(totals)
       .map(([name, value]) => ({ name, value }))
       .filter(x => x.value > 0)
@@ -63,26 +87,39 @@ export class FabricReport implements OnInit {
   }
 
   ngOnInit() {
-    this.load();
     this.loadSuppliers();
+    this.load();
   }
 
   async load() {
     try {
-      this.data.set(await firstValueFrom(this.report.getfabricreport({
-        supplierId: this.supplierId(), fromDate: this.fromDate(), toDate: this.toDate(),
-      })));
+      this.data.set(
+        await firstValueFrom(
+          this.report.getfabricreport({
+            supplierId: this.supplierId(),
+            fromDate: this.fromDate(),
+            toDate: this.toDate(),
+          })
+        )
+      );
     } catch (error: any) {
-      alert(error?.error?.message || `Could not load fabric report (${error?.status})`);
+      this.notify.error(error?.error?.message || 'Could not load fabric report');
     }
   }
 
   async loadSuppliers() {
     try {
-      this.suppliers.set(await firstValueFrom(this.supp.getfabricsupp('all')) as any[]);
+      this.suppliers.set((await firstValueFrom(this.supp.getfabricsupp('all'))) as any[]);
     } catch (error: any) {
-      alert(error?.error?.message || 'Could not load suppliers');
+      this.notify.error(error?.error?.message || 'Could not load suppliers');
     }
+  }
+
+  clearFilters() {
+    this.supplierId.set(null);
+    this.fromDate.set(null);
+    this.toDate.set(null);
+    this.load();
   }
 
   onExporting(e: any, title: string) {

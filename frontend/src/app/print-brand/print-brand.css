@@ -1,1 +1,71 @@
 :host { display: block; }
+
+/* ===== Compact 1-Page Invoice + Full Center ZC Watermark ===== */
+@media print {
+  .inv-page {
+    padding: 9mm 14mm 8mm !important;
+    min-height: 278mm; /* watermark ko A4 page ke exact center mein rakhne ke liye */
+  }
+
+  /* Bada ZC watermark pure bill/items ke piche center mein */
+  .inv-watermark {
+    position: fixed !important;
+    left: 50% !important;
+    top: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    width: 120mm !important;
+    height: 120mm !important;
+    opacity: 0.06 !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+  }
+
+  /* Header + INVOICE ko upar kheench kar compact karo */
+  .inv-brand {
+    text-align: right !important;
+    position: relative;
+    z-index: 1;
+  }
+  .inv-shop {
+    font-size: 19px !important;
+    font-weight: 800 !important;
+  }
+  .inv-contact {
+    margin-top: 1mm !important;
+    font-size: 10px !important;
+    line-height: 1.4 !important;
+  }
+
+  .inv-title {
+    margin: -11mm 0 6mm !important; /* INVOICE ko header ke saath left side upar laata hai */
+    font-size: 36px !important;
+    line-height: 1 !important;
+  }
+
+  .inv-meta { margin-bottom: 1.5mm !important; }
+  .inv-bill { margin-bottom: 4.5mm !important; }
+
+  /* Table thori compact taake 10–18 items ek hi page par aa jayein */
+  .inv-table {
+    position: relative;
+    z-index: 1;
+    background: transparent !important;
+  }
+  .inv-table th { padding: 2.2mm 1.5mm !important; }
+  .inv-table td { padding: 1.6mm 1.5mm !important; }
+  .inv-table tbody tr:first-child td { padding-top: 2.5mm !important; }
+  .inv-table tbody tr:last-child td { padding-bottom: 2.5mm !important; }
+
+  .inv-totals { margin: 3.5mm 0 0 auto !important; }
+  .inv-paid { margin-top: 3mm !important; }
+
+  /* Footer ab Page 2 par nahi jayega! */
+  .inv-bottom {
+    margin-top: 9mm !important;
+    padding-top: 3mm !important;
+    position: relative;
+    z-index: 1;
+    break-inside: avoid;
+  }
+  .inv-note { margin-top: 6mm !important; }
+}

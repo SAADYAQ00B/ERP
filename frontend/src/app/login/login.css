@@ -12,7 +12,10 @@
     repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 2px, transparent 2px 9px),
     repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 2px, transparent 2px 9px);
 }
-.brand { font-size: 20px; font-weight: 800; color: #c6f24e; }
+.brand { font-size: 20px; font-weight: 800; color: #E5C17B; }
+.brand { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 700; }
+.brand-logo { width: 44px; height: 44px; border-radius: 12px; background: #fff; display: grid; place-items: center; }
+.brand-logo img { width: 32px; height: 32px; object-fit: contain; }
 .intro h1 { margin: 0 0 14px; font-size: clamp(30px, 3.4vw, 48px); line-height: 1.15; max-width: 14ch; }
 .lead { margin: 0 0 28px; max-width: 46ch; color: #b9cbc4; line-height: 1.6; }
 .intro ul { list-style: none; margin: 0; padding: 0; max-width: 520px; }

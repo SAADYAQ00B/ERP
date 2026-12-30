@@ -49,6 +49,8 @@ namespace backend.Controllers
 				if (dto.Items.GroupBy(i => i.ProductItemId).Any(g => g.Count() > 1))
 					return BadRequest(new { message = "Same Item Is Added More Than Once" });
 
+
+				await using var tx = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
 				var ids = dto.Items.Select(i => i.ProductItemId).ToList();
 
 				var stockRows = await _context.ProductItems
@@ -140,6 +142,8 @@ namespace backend.Controllers
 
 				_context.Sales.Add(sale);
 				await _context.SaveChangesAsync();
+				await tx.CommitAsync();
+
 
 				return Ok(new
 				{

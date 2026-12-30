@@ -107,36 +107,65 @@ namespace backend.Controllers
 				if (status == "active") query = query.Where(p => p.IsActive);
 				else if (status == "deactive") query = query.Where(p => !p.IsActive);
 
-				var list = await query
-				.OrderByDescending(p => p.Id)
-						.Select(p => new
+				
+				var soldMap = await _context.SaleItems.AsNoTracking()
+					.GroupBy(s => s.ProductItemId)
+					.Select(g => new { g.Key, Sold = g.Sum(x => x.Quantity) })
+					.ToDictionaryAsync(x => x.Key, x => x.Sold);
+
+			
+				var products = await query
+					.OrderByDescending(p => p.Id)
+					.Select(p => new
+					{
+						p.Id,
+						p.IsActive,
+						p.SupplierId,
+						p.UomId,
+						SupplierName = p.Supplier != null ? p.Supplier.Name : "",
+						p.FabricName,
+						p.Category,
+						Unit = p.Uom != null ? p.Uom.um : "",
+						p.TotalAmount,
+						p.Type,
+						p.PurcahseDate,
+						Items = p.Items.Select(i => new
 						{
-							p.Id,
-							p.IsActive,
-							p.SupplierId,
-							p.UomId,
-							SupplierName = p.Supplier!.Name,
-							p.FabricName,
-							p.Category,
-							Unit = p.Uom!.um,
-							p.TotalAmount,
-							p.Type,
-							p.PurcahseDate,
-							TotalQuantity = p.Items.Sum(i => i.Quantity),
-							Colours = p.Items.Count,
-							Items = p.Items.Select(i => new
-							{
-								i.Id,
-								i.Size,
-								i.Quantity,
-								i.PurchaseRate,
-								i.SaleRate,
-								Remaining = i.Quantity - (_context.SaleItems
-								.Where(s => s.ProductItemId == i.Id)
-								.Sum(s => (decimal?)s.Quantity) ?? 0)
-							}).ToList()
-						})
-						.ToListAsync();
+							i.Id,
+							i.Size,
+							i.Quantity,
+							i.PurchaseRate,
+							i.SaleRate
+						}).ToList()
+					})
+					.ToListAsync();
+
+				
+				var list = products.Select(p => new
+				{
+					p.Id,
+					p.IsActive,
+					p.SupplierId,
+					p.UomId,
+					p.SupplierName,
+					p.FabricName,
+					p.Category,
+					p.Unit,
+					p.TotalAmount,
+					p.Type,
+					p.PurcahseDate,
+					TotalQuantity = p.Items.Sum(i => i.Quantity),
+					Colours = p.Items.Count,
+					Items = p.Items.Select(i => new
+					{
+						i.Id,
+						i.Size,
+						i.Quantity,
+						i.PurchaseRate,
+						i.SaleRate,
+						Remaining = i.Quantity - soldMap.GetValueOrDefault(i.Id)
+					}).ToList()
+				}).ToList();
 
 				return Ok(list);
 			}
@@ -163,10 +192,10 @@ namespace backend.Controllers
 					return BadRequest(new { message = "Valid Uom is Required" });
 
 				if (string.IsNullOrWhiteSpace(dto.FabricName))
-					return BadRequest(new { message = "Fabric Name Is Required" });
+					return BadRequest(new { message = "Product Name Is Required" });
 
 				if (string.IsNullOrWhiteSpace(dto.Category))
-					return BadRequest(new { message = "Fabric Category Is Required" });
+					return BadRequest(new { message = "Product Category Is Required" });
 
 				if (dto.TotalAmount <= 0)
 					return BadRequest(new { message = "Total Amount Must be Greater than 0" });
@@ -251,7 +280,7 @@ namespace backend.Controllers
 
 				await _context.SaveChangesAsync();
 
-				return Ok(new { message = "Fabric Stock Updated Successfully", id = purchase.Id });
+				return Ok(new { message = "Product Stock Updated Successfully", id = purchase.Id });
 			}
 			catch (Exception)
 			{
@@ -265,16 +294,31 @@ namespace backend.Controllers
 			try
 			{
 				var stockdelete = await _context.Products
-				.Include(p => p.Items)
-				.FirstOrDefaultAsync(P => P.Id == id);
+					.Include(p => p.Items)
+					.FirstOrDefaultAsync(p => p.Id == id);
+
 				if (stockdelete == null)
 				{
-					return BadRequest(new { message = "Record Not Found" });
+					return NotFound(new { message = "Record Not Found" });
 				}
-				_context.RemoveRange(stockdelete.Items);
+
+				var itemIds = stockdelete.Items.Select(i => i.Id).ToList();
+				if (await _context.SaleItems.AnyAsync(s => itemIds.Contains(s.ProductItemId)))
+				{
+					return BadRequest(new { message = "Product Has Sales, So It Cannot Be Deleted" });
+				}
+
+				var supplier = await _context.Suppliers.FindAsync(stockdelete.SupplierId);
+				if (supplier != null)
+				{
+					supplier.OpeningBalance -= stockdelete.TotalAmount;
+				}
+
+				_context.ProductItems.RemoveRange(stockdelete.Items);
 				_context.Products.Remove(stockdelete);
 				await _context.SaveChangesAsync();
-				return Ok(new { message = "Product Delete Successfully!.." });
+
+				return Ok(new { message = "Product Deleted Successfully" });
 			}
 			catch (Exception)
 			{

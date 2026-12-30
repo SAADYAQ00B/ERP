@@ -261,12 +261,38 @@ namespace backend.Controllers
 				var start = fromDate?.Date;
 				var end = toDate?.Date.AddDays(1);
 
+				// 1. Pre-aggregate totals ek dafa (26s -> <200ms!)
+				var retByIssue = await _context.FabricReturns.AsNoTracking()
+					.Where(r => r.FabricIssueId != null)
+					.GroupBy(r => r.FabricIssueId!.Value)
+					.Select(g => new { g.Key, Qty = g.Sum(x => x.Quantity) })
+					.ToDictionaryAsync(x => x.Key, x => x.Qty);
+
+				var issuedByItem = await _context.FabricIssues.AsNoTracking()
+					.GroupBy(x => x.FabricPurchaseItemId)
+					.Select(g => new { g.Key, Qty = g.Sum(x => x.Quantity) })
+					.ToDictionaryAsync(x => x.Key, x => x.Qty);
+
+				var retFromSupByItem = await _context.FabricReturns.AsNoTracking()
+					.Where(r => r.FabricIssueId != null)
+					.GroupBy(r => r.FabricPurchaseItemId)
+					.Select(g => new { g.Key, Qty = g.Sum(x => x.Quantity) })
+					.ToDictionaryAsync(x => x.Key, x => x.Qty);
+
+				var sentBackByItem = await _context.FabricReturns.AsNoTracking()
+					.Where(r => r.FabricIssueId == null)
+					.GroupBy(r => r.FabricPurchaseItemId)
+					.Select(g => new { g.Key, Qty = g.Sum(x => x.Quantity) })
+					.ToDictionaryAsync(x => x.Key, x => x.Qty);
+
+				// 2. Issues: ab FabricSupplierId AND date range dono filter honge
 				var issueRows = await _context.FabricIssues.AsNoTracking()
-					.Where(x => (supplierId == null || x.SupplierId == supplierId) &&
+					.Where(x => (supplierId == null || x.FabricPurchaseItem!.FabricPurchase!.FabricSupplierId == supplierId) &&
 						(start == null || x.Date >= start) && (end == null || x.Date < end))
 					.OrderByDescending(x => x.Id)
 					.Select(x => new
 					{
+						x.Id,
 						SupplierName = x.Supplier!.Name,
 						x.Date,
 						x.FabricPurchaseItem!.FabricPurchase!.FabricName,
@@ -274,57 +300,65 @@ namespace backend.Controllers
 						Unit = x.FabricPurchaseItem.FabricPurchase.Uom!.um,
 						x.Quantity,
 						x.Rate,
-						x.IsApproved,
-						Returned = _context.FabricReturns.Where(r => r.FabricIssueId == x.Id)
-							.Sum(r => (decimal?)r.Quantity) ?? 0
+						x.IsApproved
 					})
 					.ToListAsync();
 
-				var issues = issueRows.Select(x => new
+				var issues = issueRows.Select(x =>
 				{
-					x.SupplierName,
-					x.Date,
-					x.FabricName,
-					x.Colour,
-					x.Unit,
-					x.Quantity,
-					x.Returned,
-					x.Rate,
-					Amount = (x.Quantity - x.Returned) * x.Rate,
-					Status = x.IsApproved ? "Approved" : "Pending"
+					var returned = retByIssue.GetValueOrDefault(x.Id);
+					return new
+					{
+						x.SupplierName,
+						x.Date,
+						x.FabricName,
+						x.Colour,
+						x.Unit,
+						x.Quantity,
+						Returned = returned,
+						x.Rate,
+						Amount = (x.Quantity - returned) * x.Rate,
+						Status = x.IsApproved ? "Approved" : "Pending"
+					};
 				}).ToList();
 
+				// 3. Stock: ab FabricSupplierId AND PurcahseDate range dono filter honge!
 				var items = await _context.FabricPurchaseItems.AsNoTracking()
+					.Where(i => (supplierId == null || i.FabricPurchase!.FabricSupplierId == supplierId) &&
+						(start == null || i.FabricPurchase!.PurcahseDate >= start) &&
+						(end == null || i.FabricPurchase!.PurcahseDate < end))
 					.Select(i => new
 					{
+						i.Id,
 						i.FabricPurchase!.FabricName,
 						i.Colour,
 						FabricSupplier = i.FabricPurchase.FabricSupplier!.Name,
 						Unit = i.FabricPurchase.Uom!.um,
 						Purchased = i.Quantity,
-						i.PurchaseRate,
-						Given = (_context.FabricIssues.Where(x => x.FabricPurchaseItemId == i.Id)
-								.Sum(x => (decimal?)x.Quantity) ?? 0)
-							- (_context.FabricReturns.Where(r => r.FabricPurchaseItemId == i.Id && r.FabricIssueId != null)
-								.Sum(r => (decimal?)r.Quantity) ?? 0),
-						SentBack = _context.FabricReturns.Where(r => r.FabricPurchaseItemId == i.Id && r.FabricIssueId == null)
-							.Sum(r => (decimal?)r.Quantity) ?? 0
+						i.PurchaseRate
 					})
 					.ToListAsync();
 
-				var stock = items.Select(x => new
+				var stock = items.Select(x =>
 				{
-					x.FabricName,
-					x.Colour,
-					x.FabricSupplier,
-					x.Unit,
-					x.Purchased,
-					x.Given,
-					x.SentBack,
-					Remaining = x.Purchased - x.Given - x.SentBack,
-					Value = (x.Purchased - x.Given - x.SentBack) * (x.PurchaseRate ?? 0)
+					var given = issuedByItem.GetValueOrDefault(x.Id) - retFromSupByItem.GetValueOrDefault(x.Id);
+					var sentBack = sentBackByItem.GetValueOrDefault(x.Id);
+					var remaining = x.Purchased - given - sentBack;
+					return new
+					{
+						x.FabricName,
+						x.Colour,
+						x.FabricSupplier,
+						x.Unit,
+						x.Purchased,
+						Given = given,
+						SentBack = sentBack,
+						Remaining = remaining,
+						Value = remaining * (x.PurchaseRate ?? 0)
+					};
 				}).ToList();
 
+				// 4. Fabric Suppliers: ab supplierId filter yahan bhi apply hoga!
 				var bought = await _context.FabricPurchases.AsNoTracking()
 					.Where(p => (start == null || p.PurcahseDate >= start) && (end == null || p.PurcahseDate < end))
 					.GroupBy(p => p.FabricSupplierId)
@@ -343,7 +377,10 @@ namespace backend.Controllers
 					.Select(g => new { g.Key, Amount = g.Sum(x => x.Amount) })
 					.ToDictionaryAsync(x => x.Key, x => x.Amount);
 
-				var vendors = await _context.FabricSupplier.AsNoTracking().OrderBy(s => s.Name).ToListAsync();
+				var vendors = await _context.FabricSupplier.AsNoTracking()
+					.Where(s => supplierId == null || s.Id == supplierId)
+					.OrderBy(s => s.Name)
+					.ToListAsync();
 
 				var fabricSuppliers = vendors.Select(s => new
 				{

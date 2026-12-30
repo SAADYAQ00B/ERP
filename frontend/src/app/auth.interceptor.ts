@@ -10,7 +10,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req).pipe(
     catchError(err => {
-      if (err.status === 401 && !req.url.includes('/Auth/Login')) {
+      if (err.status === 401 && !req.url.includes('/Auth/login')) {
         auth.user.set(null);
         router.navigate(['/login']);
       }

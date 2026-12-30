@@ -1,171 +1,399 @@
-<div class="container">
-<div class="page-header">
-  <div>
-    <h3>Fabric Stock Details</h3>
-    <p>Manage your Fabric Stock Details and Add here</p>
+<div class="container report-page">
+  <!-- ===== Header ===== -->
+  <div class="page-header">
+    <div>
+      <h3>Fabric Stock</h3>
+      <p>Manage purchases, live colour inventory, supplier issues and returns</p>
+    </div>
+
+    <div class="fab-header-links">
+      <a routerLink="/um" class="um-link">Units (UOM)</a>
+      <a routerLink="/fabricsupplier" class="um-link">Fabric Suppliers</a>
+      <a routerLink="/reports/fabricreport" class="um-link">Fabric Report</a>
+    </div>
   </div>
-  <a routerLink="/um" class="um-link">
-    <svg viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg>
-    Units (UOM)
-  </a>
+
+  <!-- ===== KPI Cards ===== -->
+  <div class="cards">
+    @for (c of cards(); track c.label) {
+      <div class="card">
+        <span>{{ c.label }}</span>
+        <h2>{{ c.prefix }}{{ c.value | number }}</h2>
+        <small>{{ c.sub }}</small>
+      </div>
+    }
+  </div>
+
+  <!-- ===== Tabs ===== -->
+  <div class="fab-tabs">
+    @for (t of tabs; track t.id) {
+      <button
+        type="button"
+        class="fab-tab"
+        [class.active]="tab() === t.id"
+        (click)="tab.set(t.id)"
+      >
+        <span>{{ t.label }}</span>
+        <b class="fab-tab-count">{{ tabCount(t.id) }}</b>
+      </button>
+    }
+  </div>
+
+  <!-- ===== TAB 1: PURCHASES ===== -->
+  @if (tab() === 'purchases') {
+    <div class="fab-panel">
+      <dx-data-grid
+        [dataSource]="purchases()"
+        keyExpr="id"
+        [showBorders]="true"
+        [columnAutoWidth]="true"
+        [allowColumnResizing]="true"
+        noDataText="No fabric purchases yet"
+        (onRowInserting)="onRowInserting($event)"
+        (onInitNewRow)="onInitNewRow()"
+        (onRowUpdating)="onRowUpdating($event)"
+        (onEditingStart)="onEditingStart($event)"
+        (onEditorPreparing)="onEditorPreparing($event)"
+      >
+        <dxo-editing mode="popup" [allowAdding]="true" [allowUpdating]="true">
+          <dxo-popup
+            title="Fabric Purchase"
+            [showTitle]="true"
+            [width]="'92%'"
+            [maxWidth]="800"
+            [height]="'auto'"
+            [maxHeight]="'90%'"
+          ></dxo-popup>
+          <dxo-form [colCount]="2">
+            <dxi-item dataField="fabricSupplierId"></dxi-item>
+            <dxi-item dataField="uomId"></dxi-item>
+            <dxi-item dataField="fabricName"></dxi-item>
+            <dxi-item dataField="category"></dxi-item>
+            <dxi-item dataField="totalAmount"></dxi-item>
+            <dxi-item dataField="type"></dxi-item>
+            <dxi-item dataField="items" [colSpan]="2">
+              <dxo-label [visible]="false"></dxo-label>
+            </dxi-item>
+          </dxo-form>
+        </dxo-editing>
+
+        <dxo-search-panel [visible]="true" [width]="240" placeholder="Search purchase..."></dxo-search-panel>
+        <dxo-toolbar>
+          <dxi-item location="before">
+            <dx-select-box
+              [items]="statusOptions"
+              [value]="status()"
+              valueExpr="id"
+              displayExpr="text"
+              [width]="150"
+              (onValueChanged)="onStatusChange($event)"
+            ></dx-select-box>
+          </dxi-item>
+          <dxi-item
+            name="addRowButton"
+            location="after"
+            showText="always"
+            [options]="{ text: 'Add Purchase', icon: 'add' }"
+          ></dxi-item>
+          <dxi-item name="searchPanel" location="after"></dxi-item>
+        </dxo-toolbar>
+
+        <dxo-paging [pageSize]="10"></dxo-paging>
+        <dxo-pager
+          [visible]="true"
+          [showPageSizeSelector]="true"
+          [allowedPageSizes]="[10, 20, 50]"
+          [showInfo]="true"
+          [showNavigationButtons]="true"
+        ></dxo-pager>
+
+        <dxi-column dataField="fabricSupplierId" caption="Vendor">
+          <dxo-lookup [dataSource]="suppliers()" valueExpr="id" displayExpr="name"></dxo-lookup>
+          <dxi-validation-rule type="required" message="Vendor required"></dxi-validation-rule>
+        </dxi-column>
+        <dxi-column dataField="fabricName" caption="Fabric Name">
+          <dxi-validation-rule type="required" message="Fabric name required"></dxi-validation-rule>
+        </dxi-column>
+        <dxi-column dataField="category" caption="Category">
+          <dxi-validation-rule type="required" message="Category required"></dxi-validation-rule>
+        </dxi-column>
+        <dxi-column dataField="uomId" caption="Unit">
+          <dxo-lookup [dataSource]="uoms()" valueExpr="id" displayExpr="um"></dxo-lookup>
+          <dxi-validation-rule type="required" message="Unit required"></dxi-validation-rule>
+        </dxi-column>
+        <dxi-column dataField="totalAmount" caption="Amount" dataType="number" format="#,##0">
+          <dxi-validation-rule type="required" message="Amount required"></dxi-validation-rule>
+        </dxi-column>
+        <dxi-column dataField="type" caption="Type"></dxi-column>
+        <dxi-column dataField="purcahseDate" caption="Date" dataType="date" format="dd MMM yyyy"></dxi-column>
+        <dxi-column dataField="totalQuantity" caption="Purchased" dataType="number" format="#,##0.##"></dxi-column>
+        <dxi-column caption="Remaining" dataType="number" format="#,##0.##" [calculateCellValue]="remainingOf"></dxi-column>
+        <dxi-column dataField="colours" caption="Colours" dataType="number"></dxi-column>
+        <dxi-column type="buttons" [width]="90">
+          <dxi-button name="edit" [visible]="isActiveRow"></dxi-button>
+          <dxi-button hint="Deactivate" icon="lock" [visible]="canDeactivate" [onClick]="onDeactivate"></dxi-button>
+          <dxi-button hint="Activate" icon="unlock" [visible]="isInactiveRow" [onClick]="onActivate"></dxi-button>
+        </dxi-column>
+
+        <dxi-column dataField="items" caption="Colour Wise Stock" [visible]="false" editCellTemplate="coloursEditor"></dxi-column>
+        <dxi-column dataField="touched" [visible]="false" [showInColumnChooser]="false"></dxi-column>
+
+        <div *dxTemplate="let cell of 'coloursEditor'" style="padding-top: 5px;">
+          <dx-data-grid
+            [dataSource]="colourItems"
+            [showBorders]="true"
+            [columnAutoWidth]="true"
+            [height]="260"
+            (onInitialized)="onColoursInit($event)"
+          >
+            <dxo-editing mode="cell" [allowAdding]="true" [allowUpdating]="true" [allowDeleting]="true" newRowPosition="last"></dxo-editing>
+            <dxo-scrolling mode="virtual"></dxo-scrolling>
+            <dxi-column dataField="colour" caption="Colour">
+              <dxi-validation-rule type="required" message="Colour is required"></dxi-validation-rule>
+            </dxi-column>
+            <dxi-column dataField="quantity" caption="Quantity" dataType="number">
+              <dxi-validation-rule type="required" message="Quantity is required"></dxi-validation-rule>
+            </dxi-column>
+            <dxi-column dataField="size" caption="Size (optional)"></dxi-column>
+            <dxi-column dataField="purchaseRate" caption="Purchase Rate (optional)" dataType="number"></dxi-column>
+            <dxo-summary>
+              <dxi-total-item column="quantity" summaryType="sum" displayFormat="Total: {0}"></dxi-total-item>
+            </dxo-summary>
+          </dx-data-grid>
+        </div>
+      </dx-data-grid>
+    </div>
+  }
+
+  <!-- ===== TAB 2: LIVE COLOUR STOCK (GROUPED BY FABRIC LOT) ===== -->
+  @if (tab() === 'stock') {
+    <div class="fab-panel">
+      <dx-data-grid
+        [dataSource]="filteredStock()"
+        keyExpr="id"
+        [showBorders]="true"
+        [columnAutoWidth]="true"
+        [allowColumnResizing]="true"
+        noDataText="No fabric stock rows"
+      >
+        <dxo-search-panel [visible]="true" [width]="240" placeholder="Search fabric, vendor or colour..."></dxo-search-panel>
+        <dxo-grouping [autoExpandAll]="false" [contextMenuEnabled]="true"></dxo-grouping>
+        <dxo-group-panel [visible]="true" emptyPanelText="Drag Vendor or Fabric here to group"></dxo-group-panel>
+
+        <dxo-toolbar>
+          <dxi-item name="groupPanel" location="before"></dxi-item>
+          <dxi-item location="after">
+            <dx-select-box
+              [items]="stockFilterOptions"
+              [value]="stockFilter()"
+              valueExpr="id"
+              displayExpr="text"
+              [width]="180"
+              (onValueChanged)="stockFilter.set($event.value)"
+            ></dx-select-box>
+          </dxi-item>
+          <dxi-item name="searchPanel" location="after"></dxi-item>
+        </dxo-toolbar>
+
+        <dxo-paging [pageSize]="15"></dxo-paging>
+        <dxo-pager
+          [visible]="true"
+          [showPageSizeSelector]="true"
+          [allowedPageSizes]="[15, 30, 60]"
+          [showInfo]="true"
+          [showNavigationButtons]="true"
+        ></dxo-pager>
+
+        <dxi-column dataField="lotLabel" caption="Fabric Lot" [groupIndex]="0"></dxi-column>
+        <dxi-column dataField="fabricName" caption="Fabric"></dxi-column>
+        <dxi-column dataField="colour" caption="Colour"></dxi-column>
+        <dxi-column dataField="size" caption="Size"></dxi-column>
+        <dxi-column dataField="supplierName" caption="Vendor"></dxi-column>
+        <dxi-column dataField="unit" caption="Unit" [width]="80"></dxi-column>
+        <dxi-column dataField="quantity" caption="Purchased" dataType="number" format="#,##0.##"></dxi-column>
+        <dxi-column dataField="issued" caption="Issued" dataType="number" format="#,##0.##"></dxi-column>
+        <dxi-column dataField="returnedToFabricSupplier" caption="Sent Back" dataType="number" format="#,##0.##"></dxi-column>
+        <dxi-column dataField="remaining" caption="Remaining" dataType="number" format="#,##0.##"></dxi-column>
+        <dxi-column dataField="purchaseRate" caption="Rate" dataType="number" format="#,##0.##"></dxi-column>
+        <dxi-column dataField="stockStatus" caption="Status" cellTemplate="stockBadge"></dxi-column>
+        <dxi-column type="buttons" caption="Actions" [width]="95">
+          <dxi-button hint="Issue to supplier" icon="arrowright" [visible]="hasStock" [onClick]="openIssue"></dxi-button>
+          <dxi-button hint="Return to fabric supplier" icon="undo" [visible]="hasStock" [onClick]="openSendBack"></dxi-button>
+        </dxi-column>
+
+        <dxo-summary>
+          <dxi-group-item column="quantity" summaryType="sum" displayFormat="In: {0}" [showInGroupFooter]="false" [alignByColumn]="true"></dxi-group-item>
+          <dxi-group-item column="issued" summaryType="sum" displayFormat="Issued: {0}" [showInGroupFooter]="false" [alignByColumn]="true"></dxi-group-item>
+          <dxi-group-item column="remaining" summaryType="sum" displayFormat="Left: {0}" [showInGroupFooter]="false" [alignByColumn]="true"></dxi-group-item>
+        </dxo-summary>
+
+        <div *dxTemplate="let cell of 'stockBadge'">
+          @if (cell.value === 'Available') {
+            <span class="badge badge-available">Available</span>
+          } @else if (cell.value === 'Low') {
+            <span class="badge badge-low">Low</span>
+          } @else {
+            <span class="badge badge-soldout">Out</span>
+          }
+        </div>
+      </dx-data-grid>
+    </div>
+  }
+
+  <!-- ===== TAB 3: ISSUED TO SUPPLIERS ===== -->
+  @if (tab() === 'issues') {
+    <div class="fab-panel">
+      <dx-data-grid
+        [dataSource]="filteredIssues()"
+        keyExpr="id"
+        [showBorders]="true"
+        [columnAutoWidth]="true"
+        [allowColumnResizing]="true"
+        noDataText="Nothing issued yet"
+      >
+        <dxo-search-panel [visible]="true" [width]="240" placeholder="Search supplier or fabric..."></dxo-search-panel>
+        <dxo-toolbar>
+          <dxi-item location="before">
+            <dx-select-box
+              [items]="issueFilterOptions"
+              [value]="issueFilter()"
+              valueExpr="id"
+              displayExpr="text"
+              [width]="180"
+              (onValueChanged)="issueFilter.set($event.value)"
+            ></dx-select-box>
+          </dxi-item>
+          <dxi-item name="searchPanel" location="after"></dxi-item>
+        </dxo-toolbar>
+
+        <dxo-paging [pageSize]="10"></dxo-paging>
+        <dxo-pager
+          [visible]="true"
+          [showPageSizeSelector]="true"
+          [allowedPageSizes]="[10, 20, 50]"
+          [showInfo]="true"
+          [showNavigationButtons]="true"
+        ></dxo-pager>
+
+        <dxi-column dataField="supplierName" caption="Supplier"></dxi-column>
+        <dxi-column dataField="fabricName" caption="Fabric"></dxi-column>
+        <dxi-column dataField="colour" caption="Colour"></dxi-column>
+        <dxi-column dataField="date" caption="Date" dataType="date" format="dd MMM yyyy"></dxi-column>
+        <dxi-column dataField="quantity" caption="Issued" dataType="number" format="#,##0.##"></dxi-column>
+        <dxi-column dataField="returned" caption="Returned" dataType="number" format="#,##0.##"></dxi-column>
+        <dxi-column dataField="rate" caption="Rate" dataType="number" format="#,##0.##"></dxi-column>
+        <dxi-column dataField="amount" caption="Amount" dataType="number" format="#,##0"></dxi-column>
+        <dxi-column caption="Status" [calculateCellValue]="statusOf" cellTemplate="issueBadge"></dxi-column>
+        <dxi-column type="buttons" caption="Actions" [width]="135">
+          <dxi-button hint="Approve and deduct amount" icon="check" [visible]="notApproved" [onClick]="approve"></dxi-button>
+          <dxi-button hint="Edit" icon="edit" [onClick]="openEditIssue"></dxi-button>
+          <dxi-button hint="Return from supplier" icon="undo" [visible]="canReturn" [onClick]="openReturn"></dxi-button>
+          <dxi-button hint="Delete" icon="trash" [onClick]="deleteIssue"></dxi-button>
+        </dxi-column>
+
+        <div *dxTemplate="let cell of 'issueBadge'">
+          @if (cell.value === 'Approved') {
+            <span class="badge badge-available">Approved</span>
+          } @else {
+            <span class="badge badge-low">Pending</span>
+          }
+        </div>
+      </dx-data-grid>
+    </div>
+  }
+
+  <!-- ===== TAB 4: RETURNS ===== -->
+  @if (tab() === 'returns') {
+    <div class="fab-panel">
+      <dx-data-grid
+        [dataSource]="filteredReturns()"
+        keyExpr="id"
+        [showBorders]="true"
+        [columnAutoWidth]="true"
+        [allowColumnResizing]="true"
+        noDataText="No returns yet"
+      >
+        <dxo-search-panel [visible]="true" [width]="240" placeholder="Search return..."></dxo-search-panel>
+        <dxo-toolbar>
+          <dxi-item location="before">
+            <dx-select-box
+              [items]="returnFilterOptions"
+              [value]="returnFilter()"
+              valueExpr="id"
+              displayExpr="text"
+              [width]="190"
+              (onValueChanged)="returnFilter.set($event.value)"
+            ></dx-select-box>
+          </dxi-item>
+          <dxi-item name="searchPanel" location="after"></dxi-item>
+        </dxo-toolbar>
+
+        <dxo-paging [pageSize]="10"></dxo-paging>
+        <dxo-pager
+          [visible]="true"
+          [showPageSizeSelector]="true"
+          [allowedPageSizes]="[10, 20, 50]"
+          [showInfo]="true"
+          [showNavigationButtons]="true"
+        ></dxo-pager>
+
+        <dxi-column dataField="direction" caption="Type"></dxi-column>
+        <dxi-column dataField="name" caption="Name"></dxi-column>
+        <dxi-column dataField="fabricName" caption="Fabric"></dxi-column>
+        <dxi-column dataField="colour" caption="Colour"></dxi-column>
+        <dxi-column dataField="date" caption="Date" dataType="date" format="dd MMM yyyy"></dxi-column>
+        <dxi-column dataField="quantity" caption="Qty" dataType="number" format="#,##0.##"></dxi-column>
+        <dxi-column dataField="rate" caption="Rate" dataType="number" format="#,##0.##"></dxi-column>
+        <dxi-column dataField="amount" caption="Amount" dataType="number" format="#,##0"></dxi-column>
+        <dxi-column dataField="reason" caption="Reason"></dxi-column>
+        <dxi-column type="buttons" caption="Actions" [width]="70">
+          <dxi-button hint="Delete" icon="trash" [onClick]="deleteReturn"></dxi-button>
+        </dxi-column>
+      </dx-data-grid>
+    </div>
+  }
 </div>
 
-<dx-data-grid [dataSource]="gridData()" keyExpr="id" [allowColumnReordering]="true" [showBorders]="true"
-  [columnAutoWidth]="true" [columnHidingEnabled]="true" [width]="'100%'"
-  [allowColumnResizing]="true" columnResizingMode="widget"
-  (onRowInserting)="onRowInserting($event)" (onInitNewRow)="onInitNewRow()"
-  (onRowUpdating)="onRowEditing($event)" (onEditingStart)="onEditingStart($event)"
-  (onRowPrepared)="onRowPrepared($event)" (onEditorPreparing)="onEditorPreparing($event)">
+<!-- ===== Issue / Edit / Return Popup ===== -->
+<dx-popup
+  [visible]="popupOpen()"
+  (visibleChange)="popupOpen.set($event)"
+  [title]="titles[mode()]"
+  [width]="'92%'"
+  [maxWidth]="440"
+  [height]="'auto'"
+>
+  <div class="fab-popup">
+    @if (form.label) {
+      <div class="fab-popup-info">{{ form.label }}</div>
+    }
 
-  <dxo-editing mode="popup" [allowAdding]="true" [allowUpdating]="true">
-    <dxo-popup title="Stock" [showTitle]="true" [width]="'92%'" [maxWidth]="800" [height]="'auto'" [maxHeight]="'90%'"></dxo-popup>
-    <dxo-form>
-      <dxi-item dataField="fabricSupplierId"></dxi-item>
-      <dxi-item dataField="uomId"></dxi-item>
-      <dxi-item dataField="fabricName"></dxi-item>
-      <dxi-item dataField="category"></dxi-item>
-      <dxi-item dataField="totalAmount"></dxi-item>
-      <dxi-item dataField="type"></dxi-item>
-      <dxi-item dataField="items" [colSpan]="2"><dxo-label [visible]="false"></dxo-label></dxi-item>
-    </dxo-form>
-  </dxo-editing>
+    @if (mode() === 'issue') {
+      <label class="fab-label">Supplier</label>
+      <dx-select-box
+        [items]="productSuppliers()"
+        valueExpr="id"
+        displayExpr="name"
+        placeholder="Select supplier"
+        [searchEnabled]="true"
+        [(value)]="form.supplierId"
+      ></dx-select-box>
+    }
 
-  <dxo-search-panel [visible]="true" [width]="250" placeholder="Search ..."></dxo-search-panel>
-  <dxo-toolbar>
-    <dxi-item location="before">
-      <dx-select-box [items]="statusOptions" [value]="status()" valueExpr="id" displayExpr="text"
-        [width]="150" (onValueChanged)="onStatusChange($event)"></dx-select-box>
-    </dxi-item>
-    <dxi-item name="addRowButton" location="after" showText="always" [options]="{ text: 'Add Stock', icon: 'add' }"></dxi-item>
-    <dxi-item name="searchPanel" location="after"></dxi-item>
-  </dxo-toolbar>
+    <label class="fab-label">Quantity</label>
+    <dx-number-box [min]="0" [(value)]="form.quantity" placeholder="Enter quantity"></dx-number-box>
 
-  <dxo-paging [pageSize]="10"></dxo-paging>
-  <dxo-pager [visible]="true" [showPageSizeSelector]="true" [allowedPageSizes]="[5, 10, 20, 50]"
-    [showInfo]="true" [showNavigationButtons]="true"></dxo-pager>
-  <dxo-master-detail [enabled]="true" template="detail"></dxo-master-detail>
+    @if (mode() === 'issue' || mode() === 'edit') {
+      <label class="fab-label">Issue Rate (Rs.)</label>
+      <dx-number-box [min]="0" [(value)]="form.rate" placeholder="Enter rate"></dx-number-box>
+    } @else {
+      <label class="fab-label">Reason (optional)</label>
+      <dx-text-box [(value)]="form.reason" placeholder="e.g. damaged fabric"></dx-text-box>
+    }
 
-  <dxi-column dataField="fabricSupplierId" caption="Vendor" [hidingPriority]="8">
-    <dxo-lookup [dataSource]="suppliers()" valueExpr="id" displayExpr="name"></dxo-lookup>
-    <dxi-validation-rule type="required" message="Supplier required"></dxi-validation-rule>
-  </dxi-column>
-  <dxi-column dataField="fabricName" caption="FabricName" [hidingPriority]="7">
-    <dxi-validation-rule type="required" message="Fabric Name required"></dxi-validation-rule>
-  </dxi-column>
-  <dxi-column dataField="category" caption="Category" [hidingPriority]="2">
-    <dxi-validation-rule type="required" message="Category required"></dxi-validation-rule>
-  </dxi-column>
-  <dxi-column dataField="uomId" caption="Unit" [hidingPriority]="4">
-    <dxo-lookup [dataSource]="uoms()" valueExpr="id" displayExpr="um"></dxo-lookup>
-    <dxi-validation-rule type="required" message="UOM required"></dxi-validation-rule>
-  </dxi-column>
-  <dxi-column dataField="totalAmount" caption="Amount" dataType="number" [hidingPriority]="6" alignment="center">
-    <dxi-validation-rule type="required" message="Valid Amount Is required"></dxi-validation-rule>
-  </dxi-column>
-  <dxi-column dataField="type" caption="Type" [hidingPriority]="3"></dxi-column>
-  <dxi-column dataField="purcahseDate" caption="PurchaseDate" dataType="date" format="dd MMM yyyy" [hidingPriority]="1" alignment="right"></dxi-column>
-  <dxi-column dataField="totalQuantity" caption="Purchased" dataType="number" [hidingPriority]="5"></dxi-column>
-  <dxi-column caption="Remaining" dataType="number" [calculateCellValue]="remainingOf" [hidingPriority]="9"></dxi-column>
-  <dxi-column dataField="colours" caption="Colours" dataType="number" [hidingPriority]="0"></dxi-column>
-  <dxi-column type="buttons" [width]="90">
-    <dxi-button name="edit" [visible]="isActiveRow"></dxi-button>
-    <dxi-button hint="Deactivate" icon="lock" [visible]="canDeactivate" [onClick]="onDeactivate"></dxi-button>
-    <dxi-button hint="Activate" icon="unlock" [visible]="isInactiveRow" [onClick]="onActivate"></dxi-button>
-  </dxi-column>
-
-  <dxi-column dataField="items" caption="Colour Wise Stock" [visible]="false" editCellTemplate="coloursEditor"></dxi-column>
-  <dxi-column dataField="touched" [visible]="false" [showInColumnChooser]="false"></dxi-column>
-
-  <div *dxTemplate="let cell of 'coloursEditor'" style="padding-top: 5px;">
-    <dx-data-grid [dataSource]="colourItems" [showBorders]="true" [columnAutoWidth]="true" [height]="260"
-      (onInitialized)="onColoursInit($event)">
-      <dxo-editing mode="cell" [allowAdding]="true" [allowUpdating]="true" [allowDeleting]="true" newRowPosition="last"></dxo-editing>
-      <dxo-scrolling mode="virtual"></dxo-scrolling>
-      <dxi-column dataField="colour" caption="Colour">
-        <dxi-validation-rule type="required" message="Colour is Required"></dxi-validation-rule>
-      </dxi-column>
-      <dxi-column dataField="quantity" caption="Quantity" dataType="number">
-        <dxi-validation-rule type="required" message="Quantity is Required"></dxi-validation-rule>
-      </dxi-column>
-      <dxi-column dataField="size" caption="Size (optional)"></dxi-column>
-      <dxi-column dataField="purchaseRate" caption="Purchase Rate (optional)" dataType="number"></dxi-column>
-      <dxo-summary>
-        <dxi-total-item column="quantity" summaryType="sum" displayFormat="Total: {0}"></dxi-total-item>
-      </dxo-summary>
-    </dx-data-grid>
+    <div class="fab-popup-actions">
+      <dx-button text="Cancel" stylingMode="outlined" (onClick)="popupOpen.set(false)"></dx-button>
+      <dx-button text="Save" type="default" stylingMode="contained" (onClick)="savePopup()"></dx-button>
+    </div>
   </div>
-
-  <div *dxTemplate="let row of 'detail'" class="detail-wrap">
-    <h4>Stock</h4>
-    <dx-data-grid [dataSource]="row.data.items" keyExpr="id" [columnAutoWidth]="true" [width]="'100%'">
-      <dxi-column dataField="colour" caption="Colour"></dxi-column>
-      <dxi-column dataField="size" caption="Size"></dxi-column>
-      <dxi-column dataField="quantity" caption="Purchased" dataType="number"></dxi-column>
-      <dxi-column dataField="issued" caption="Issued" dataType="number"></dxi-column>
-      <dxi-column dataField="returnedBySupplier" caption="Returned by Supplier" dataType="number"></dxi-column>
-      <dxi-column dataField="returnedToFabricSupplier" caption="Sent Back" dataType="number"></dxi-column>
-      <dxi-column dataField="remaining" caption="Remaining" dataType="number"></dxi-column>
-      <dxi-column dataField="purchaseRate" caption="Purchase Rate" dataType="number"></dxi-column>
-      <dxi-column type="buttons" [width]="120">
-        <dxi-button hint="Issue to supplier" icon="arrowright" [visible]="hasStock" [onClick]="openIssue"></dxi-button>
-        <dxi-button hint="Return to fabric supplier" icon="undo" [visible]="hasStock" [onClick]="openSendBack"></dxi-button>
-        <dxi-button hint="Delete row" icon="trash" [onClick]="deleteItem"></dxi-button>
-      </dxi-column>
-    </dx-data-grid>
-
-    <h4>Issued to Suppliers</h4>
-    <dx-data-grid [dataSource]="row.data.issues" keyExpr="id" [columnAutoWidth]="true" [width]="'100%'" noDataText="Nothing issued yet">
-      <dxi-column dataField="supplierName" caption="Supplier"></dxi-column>
-      <dxi-column dataField="colour" caption="Colour"></dxi-column>
-      <dxi-column dataField="date" caption="Date" dataType="date" format="dd MMM yyyy"></dxi-column>
-      <dxi-column dataField="quantity" caption="Issued" dataType="number"></dxi-column>
-      <dxi-column dataField="returned" caption="Returned" dataType="number"></dxi-column>
-      <dxi-column dataField="rate" caption="Rate" dataType="number"></dxi-column>
-      <dxi-column dataField="amount" caption="Amount" dataType="number"></dxi-column>
-      <dxi-column caption="Status" [calculateCellValue]="statusOf"></dxi-column>
-      <dxi-column type="buttons" [width]="140">
-        <dxi-button hint="Approve and deduct amount" icon="check" [visible]="notApproved" [onClick]="approve"></dxi-button>
-        <dxi-button hint="Edit" icon="edit" [onClick]="openEditIssue"></dxi-button>
-        <dxi-button hint="Return" icon="undo" [visible]="canReturn" [onClick]="openReturn"></dxi-button>
-        <dxi-button hint="Delete" icon="trash" [onClick]="deleteIssue"></dxi-button>
-      </dxi-column>
-    </dx-data-grid>
-
-    <h4>Return History</h4>
-    <dx-data-grid [dataSource]="row.data.returns" keyExpr="id" [columnAutoWidth]="true" [width]="'100%'" noDataText="No returns">
-      <dxi-column dataField="direction" caption="Type"></dxi-column>
-      <dxi-column dataField="name" caption="Name"></dxi-column>
-      <dxi-column dataField="colour" caption="Colour"></dxi-column>
-      <dxi-column dataField="date" caption="Date" dataType="date" format="dd MMM yyyy"></dxi-column>
-      <dxi-column dataField="quantity" caption="Quantity" dataType="number"></dxi-column>
-      <dxi-column dataField="amount" caption="Amount" dataType="number"></dxi-column>
-      <dxi-column dataField="reason" caption="Reason"></dxi-column>
-      <dxi-column type="buttons" [width]="60">
-        <dxi-button hint="Delete" icon="trash" [onClick]="deleteReturn"></dxi-button>
-      </dxi-column>
-    </dx-data-grid>
-  </div>
-</dx-data-grid>
-
-<dx-popup [visible]="popupOpen()" (visibleChange)="popupOpen.set($event)"
-  [title]="titles[mode()]" [width]="'92%'" [maxWidth]="420" [height]="'auto'">
-  @if (mode() === 'issue') {
-    <p>Supplier</p>
-    <dx-select-box [items]="productSuppliers()" valueExpr="id" displayExpr="name"
-      [searchEnabled]="true" [(value)]="form.supplierId"></dx-select-box>
-  }
-
-  <p>Quantity</p>
-  <dx-number-box [min]="0" [(value)]="form.quantity"></dx-number-box>
-
-  @if (mode() === 'issue' || mode() === 'edit') {
-    <p>Issue Rate</p>
-    <dx-number-box [min]="0" [(value)]="form.rate"></dx-number-box>
-  } @else {
-    <p>Reason</p>
-    <dx-text-box [(value)]="form.reason" placeholder="e.g. damaged fabric"></dx-text-box>
-  }
-
-  <button type="button" (click)="savePopup()" style="margin-top: 16px; padding: 8px 20px;">Save</button>
 </dx-popup>
-</div>

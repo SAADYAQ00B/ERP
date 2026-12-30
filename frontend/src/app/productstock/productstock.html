@@ -26,14 +26,14 @@
 
   <dxo-editing mode="popup" [allowAdding]="true" [allowUpdating]="true">
     <dxo-popup title="Product" [showTitle]="true" [width]="'92%'" [maxWidth]="800" [height]="'auto'" [maxHeight]="'90%'"></dxo-popup>
-    <dxo-form>
-      <dxi-item dataField="supplierId"></dxi-item>
-      <dxi-item dataField="uomId"></dxi-item>
-      <dxi-item dataField="fabricName"></dxi-item>
-      <dxi-item dataField="category"></dxi-item>
-      <dxi-item dataField="type"></dxi-item>
-      <dxi-item dataField="items" [colSpan]="2"><dxo-label [visible]="false"></dxo-label></dxi-item>
-    </dxo-form>
+<dxo-form [colCount]="2">
+  <dxi-item dataField="supplierId"></dxi-item>
+  <dxi-item dataField="uomId"></dxi-item>
+  <dxi-item dataField="fabricName"></dxi-item>
+  <dxi-item dataField="category"></dxi-item>
+  <dxi-item dataField="type" [colSpan]="2"></dxi-item>
+  <dxi-item dataField="items" [colSpan]="2"><dxo-label [visible]="false"></dxo-label></dxi-item>
+</dxo-form>
   </dxo-editing>
 
   <dxo-search-panel [visible]="true" [width]="250" placeholder="Search ..."></dxo-search-panel>
@@ -82,6 +82,7 @@
   <div *dxTemplate="let cell of 'itemsEditor'">
     <dx-data-grid [dataSource]="rows" [showBorders]="true" [columnAutoWidth]="true" [height]="260" (onInitialized)="onItemsInit($event)">
       <dxo-editing mode="cell" [allowAdding]="true" [allowUpdating]="true" [allowDeleting]="canRemoveRow" newRowPosition="last"></dxo-editing>
+      <dxo-scrolling mode="virtual"></dxo-scrolling>
       <dxi-column dataField="size">
         <dxi-validation-rule type="required" message="Size required"></dxi-validation-rule>
       </dxi-column>

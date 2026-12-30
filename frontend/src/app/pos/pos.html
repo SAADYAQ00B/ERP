@@ -1,184 +1,241 @@
 <div class="container">
   <div class="page-header">
-    <h3>Billing POS</h3>
-    <p>Manage your business with ease</p>
-  </div>
-
-    <div class="pos-layout">
-
-  <div class="pos-left">
-  <dx-select-box
-  class="supplier-box"
-  [dataSource]="suppliers()"
-  valueExpr="id"
-    displayExpr="name"
-    placeholder="All suppliers"
-    [showClearButton]="true"
-    [searchEnabled]="true"
-    (onValueChanged)="getproducts($event.value)"
-  
-  ></dx-select-box>
-
-  <dx-list
-    class="pos-list"
-  [dataSource]="products()"
-  [grouped]="true"
-   [collapsibleGroups]="false"
-    [searchEnabled]="true"
-    [searchExpr]="['fabricName', 'category', 'size']"
-    searchMode="contains"
-    searchPlaceholder="Search Product, category or Size..."
-    noDataText="No products found"
-  >
-
-  <div *dxTemplate="let g of 'group'" class="fabric-title">{{g.key}}</div>
-
-  <div *dxTemplate="let c of 'item'" class="colour-row">
-    <div class="colour-info">
-      <strong>{{c.size}}</strong>
-      <small>Rs: {{c.saleRate}}   Available: {{c.available}}  {{c.unit}} </small>
+    <div>
+      <h3>Billing POS</h3>
+      <p>Click any size on the left to add it to the bill</p>
     </div>
-    <dx-button icon="add" stylingMode="text" (onClick)="addToBill(c)"></dx-button>
+    @if (editId()) {
+      <div class="edit-banner">
+        <span>Editing <b>{{ editBillNo }}</b></span>
+        <dx-button text="Cancel edit" stylingMode="text" (onClick)="cancelEdit()"></dx-button>
+      </div>
+    }
   </div>
 
-</dx-list>
-</div>
+  <div class="pos-layout">
+    <!-- ===== LEFT: PRODUCT PICKER ===== -->
+    <div class="pos-left">
+      <div class="pos-filter-bar">
+        <dx-select-box
+          class="supplier-box"
+          [dataSource]="suppliers()"
+          valueExpr="id"
+          displayExpr="name"
+          placeholder="Filter by supplier (All)"
+          [showClearButton]="true"
+          [searchEnabled]="true"
+          (onValueChanged)="getproducts($event.value)"
+        ></dx-select-box>
+      </div>
 
+      <dx-list
+        class="pos-list"
+        [dataSource]="products()"
+        [grouped]="true"
+        [collapsibleGroups]="true"
+        [searchEnabled]="true"
+        [searchExpr]="['fabricName', 'category', 'size']"
+        searchMode="contains"
+        searchPlaceholder="Search product, category or size..."
+        noDataText="No products found"
+      >
+        <div *dxTemplate="let g of 'group'" class="fabric-title">
+          <span>{{ g.key }}</span>
+          <small>{{ g.items.length }} size{{ g.items.length > 1 ? 's' : '' }}</small>
+        </div>
 
-
-<div class="bill-panel">
-  <h4>Current Bill</h4>
-
-  @if (editId()) {
-  <div class="bill-row">
-    <strong>Editing {{ editBillNo }}</strong>
-    <dx-button text="Cancel edit" stylingMode="text" (onClick)="cancelEdit()"></dx-button>
-  </div>
-}
-
-      <div class="bill-items">
-        @for (r of items(); track r.itemId) {
-          <div class="item-card">
-            <div class="item-head">
-              <div>
-                <div class="item-name">{{ r.fabricName }}</div>
-               <div class="item-colour">{{ r.size }}</div>
-              </div>
-              <dx-button icon="trash" stylingMode="text" (onClick)="removeItem(r)"></dx-button>
-            </div>
-
-            <div class="item-fields">
-              <div class="field">
-               <label>Quantity (Available: {{ r.available }})</label>
-<dx-number-box [value]="r.quantity" [min]="0" [max]="r.available" valueChangeEvent="input"
-  (onValueChanged)="updateField(r, 'quantity', $event.value)"></dx-number-box>
-              </div>
-
-              <div class="field unit-field">
-                <label>Unit</label>
-                <span class="unit-text">{{ r.unit }}</span>
-              </div>
-              
-              <div class="field">
-                <label>Sale rate (Rs per {{ r.unit }})</label>
-                <dx-number-box [value]="r.saleRate" [min]="0" valueChangeEvent="input"
-                  (onValueChanged)="updateField(r, 'saleRate', $event.value)"></dx-number-box>
-              </div>
-              <div class="line-total">Rs {{ lineTotal(r) }}</div>
-            </div>
+        <div *dxTemplate="let c of 'item'" class="colour-row" (click)="addToBill(c)">
+          <div class="size-line">
+            <strong>{{ c.size }}</strong>
+            <span class="stock-pill">{{ c.available }} {{ c.unit }}</span>
           </div>
-        } @empty {
-          <p class="muted">No items yet</p>
-        }
+          <div class="price-tag">Rs. {{ c.saleRate | number }}</div>
+        </div>
+      </dx-list>
+    </div>
+
+    <!-- ===== RIGHT: CURRENT BILL (WIDE & COMPACT FOR 10+ ROWS) ===== -->
+    <div class="bill-panel">
+      <div class="bill-head">
+        <h4>Current Bill</h4>
+        <span class="cart-count">{{ items().length }} item{{ items().length === 1 ? '' : 's' }}</span>
       </div>
 
-<div class="bill-row"><span>Subtotal</span><strong>Rs {{ subTotal() }}</strong></div>
-
-      <div class="bill-row">
-        <span>Discount (Rs)</span>
-        <dx-number-box [(value)]="discount" [min]="0" [width]="120"  valueChangeEvent="input"></dx-number-box>
-      </div>
-
-      <div class="bill-row total"><span>Total</span><strong>Rs {{ total() }}</strong></div>
-
-      <dx-radio-group [items]="['Cash', 'Credit']" [(value)]="paymentType" layout="horizontal"></dx-radio-group>
-@if (paymentType === 'Credit') {
-  <dx-select-box [dataSource]="parties()" valueExpr="id" displayExpr="name"
-    placeholder="Select party" [searchEnabled]="true" [(value)]="partyId"></dx-select-box>
-
-  <div class="bill-row">
-    <span>Received now (Rs)</span>
-    <dx-number-box [(value)]="receivedAmount" [min]="0" [max]="total()" [width]="140"  valueChangeEvent="input"></dx-number-box>
-  </div>
-
-  <div class="bill-row">
-    <span>Remaining</span>
-    <strong>Rs {{ remaining() }}</strong>
-  </div>
-} @else {
-  <dx-text-box placeholder="Customer name (optional)" [(value)]="customerName"></dx-text-box>
-}
-
-<div class="bill-row">
-<dx-button [text]="editId() ? 'Update bill' : 'Save bill'" stylingMode="outlined" (onClick)="saveBill(false)"></dx-button>
-  <dx-button text="Save & print" type="default" stylingMode="contained" (onClick)="saveBill(true)"></dx-button>
-</div>
-
-@if (printData(); as b) {
-  <div class="print-area">
-    <div class="inv-page">
-      <app-print-brand />
-      <h1 class="inv-title">INVOICE</h1>
-
-      <div class="inv-meta">
-        <div><b>Invoice No:</b><span>{{ b.billno }}</span></div>
-        <div><b>Date:</b><span>{{ b.date | date:'dd MMM yyyy, h:mm a' }}</span></div>
-      </div>
-      <div class="inv-bill"><b>Bill to:</b><span>{{ b.customer }} ({{ b.paymentType }})</span></div>
-
-      <table class="inv-table">
-        <thead>
-          <tr><th class="c-no">No</th><th>Description</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr>
-        </thead>
-        <tbody>
-          @for (r of b.items; track r.itemId; let i = $index) {
-            <tr>
-              <td class="c-no">{{ i + 1 }}.</td>
-              <td>{{ r.fabricName }} (Size: {{ r.size }})</td>
-              <td class="num">{{ r.quantity | number:'1.0-2' }} {{ r.unit }}</td>
-              <td class="num">{{ r.saleRate | number:'1.0-2' }}</td>
-              <td class="num">{{ r.total | number:'1.0-2' }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-
-      <div class="inv-totals">
-        <div class="inv-row"><span>Subtotal</span><span>Rs {{ b.subtotal | number:'1.0-2' }}</span></div>
-        <div class="inv-row"><span>Discount</span><span>Rs {{ b.discount | number:'1.0-2' }}</span></div>
-        <div class="inv-row inv-grand"><span>Total</span><span>Rs {{ b.total | number:'1.0-2' }}</span></div>
-      </div>
-
-      @if (b.paymentType === 'Credit') {
-        <div class="inv-paid">
-          <div><b>Received</b><span>Rs : {{ b.paid | number:'1.0-2' }}</span></div>
-          <div><b>Remaining</b><span>Rs : {{ b.remaining | number:'1.0-2' }}</span></div>
+      @if (items().length > 0) {
+        <div class="bill-cols">
+          <span>Item</span>
+          <span>Qty</span>
+          <span>Rate</span>
+          <span class="col-amt">Amount</span>
+          <span></span>
         </div>
       }
 
-      <div class="inv-bottom">
-        <div class="inv-foot-left">
-          <div>Thank you for shopping with us!</div>
-          <div>Zahra Collection | M.Sohail | 0324-2941974</div>
+      <div class="bill-items">
+        @for (r of items(); track r.itemId) {
+          <div class="item-row">
+            <div class="item-info">
+              <div class="item-name" [title]="r.fabricName">{{ r.fabricName }}</div>
+              <div class="item-meta">{{ r.size }} · Avail {{ r.available }} {{ r.unit }}</div>
+            </div>
+
+            <dx-number-box
+              class="cell-box"
+              [value]="r.quantity"
+              [min]="0"
+              [max]="r.available"
+              valueChangeEvent="input"
+              (onValueChanged)="updateField(r, 'quantity', $event.value)"
+            ></dx-number-box>
+
+            <dx-number-box
+              class="cell-box"
+              [value]="r.saleRate"
+              [min]="0"
+              valueChangeEvent="input"
+              (onValueChanged)="updateField(r, 'saleRate', $event.value)"
+            ></dx-number-box>
+
+            <div class="line-total">{{ lineTotal(r) | number }}</div>
+
+            <dx-button icon="trash" stylingMode="text" class="row-del" (onClick)="removeItem(r)"></dx-button>
+          </div>
+        } @empty {
+          <div class="empty-cart">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>
+              <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+            </svg>
+            <p>Cart is empty</p>
+            <span>Click any product size on the left to add it</span>
+          </div>
+        }
+      </div>
+
+      <div class="bill-footer">
+        <div class="bill-summary">
+          <div class="bill-row">
+            <span>Subtotal</span>
+            <strong>Rs. {{ subTotal() | number }}</strong>
+          </div>
+
+          <div class="bill-row">
+            <span>Discount (Rs.)</span>
+            <dx-number-box [(value)]="discount" [min]="0" [width]="115" valueChangeEvent="input"></dx-number-box>
+          </div>
+
+          <div class="bill-row total">
+            <span>Grand Total</span>
+            <strong>Rs. {{ total() | number }}</strong>
+          </div>
         </div>
-        <div class="inv-sign-box">
-          <div class="inv-sign-line"></div>
-          <span>Authorized Signature</span>
+
+        <div class="pay-box">
+          <dx-radio-group [items]="['Cash', 'Credit']" [(value)]="paymentType" layout="horizontal"></dx-radio-group>
+
+          @if (paymentType === 'Credit') {
+            <div class="credit-grid">
+              <dx-select-box
+                [dataSource]="parties()"
+                valueExpr="id"
+                displayExpr="name"
+                placeholder="Select party"
+                [searchEnabled]="true"
+                [(value)]="partyId"
+              ></dx-select-box>
+
+              <dx-number-box
+                placeholder="Received now"
+                [(value)]="receivedAmount"
+                [min]="0"
+                [max]="total()"
+                valueChangeEvent="input"
+              ></dx-number-box>
+            </div>
+
+            <div class="bill-row remaining-row">
+              <span>Remaining Due</span>
+              <strong>Rs. {{ remaining() | number }}</strong>
+            </div>
+          } @else {
+            <dx-text-box placeholder="Customer name (optional)" [(value)]="customerName"></dx-text-box>
+          }
+        </div>
+
+        <div class="bill-actions">
+          <dx-button
+            [text]="editId() ? 'Update bill' : 'Save bill'"
+            stylingMode="outlined"
+            class="btn-save"
+            (onClick)="saveBill(false)"
+          ></dx-button>
+          <dx-button
+            text="Save & print"
+            icon="print"
+            type="default"
+            stylingMode="contained"
+            class="btn-print"
+            (onClick)="saveBill(true)"
+          ></dx-button>
         </div>
       </div>
+
+      <!-- ===== PRINT AREA (UNCHANGED) ===== -->
+      @if (printData(); as b) {
+        <div class="print-area">
+          <div class="inv-page">
+            <app-print-brand />
+            <h1 class="inv-title">INVOICE</h1>
+
+            <div class="inv-meta">
+              <div><b>Invoice No:</b><span>{{ b.billno }}</span></div>
+              <div><b>Date:</b><span>{{ b.date | date:'dd MMM yyyy, h:mm a' }}</span></div>
+            </div>
+            <div class="inv-bill"><b>Bill to:</b><span>{{ b.customer }} ({{ b.paymentType }})</span></div>
+
+            <table class="inv-table">
+              <thead>
+                <tr><th class="c-no">No</th><th>Description</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr>
+              </thead>
+              <tbody>
+                @for (r of b.items; track r.itemId; let i = $index) {
+                  <tr>
+                    <td class="c-no">{{ i + 1 }}.</td>
+                    <td>{{ r.fabricName }} (Size: {{ r.size }})</td>
+                    <td class="num">{{ r.quantity | number:'1.0-2' }} {{ r.unit }}</td>
+                    <td class="num">{{ r.saleRate | number:'1.0-2' }}</td>
+                    <td class="num">{{ r.total | number:'1.0-2' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+
+            <div class="inv-totals">
+              <div class="inv-row"><span>Subtotal</span><span>Rs {{ b.subtotal | number:'1.0-2' }}</span></div>
+              <div class="inv-row"><span>Discount</span><span>Rs {{ b.discount | number:'1.0-2' }}</span></div>
+              <div class="inv-row inv-grand"><span>Total</span><span>Rs {{ b.total | number:'1.0-2' }}</span></div>
+            </div>
+
+            @if (b.paymentType === 'Credit') {
+              <div class="inv-paid">
+                <div><b>Received</b><span>Rs : {{ b.paid | number:'1.0-2' }}</span></div>
+                <div><b>Remaining</b><span>Rs : {{ b.remaining | number:'1.0-2' }}</span></div>
+              </div>
+            }
+
+            <div class="inv-bottom">
+              <div class="inv-foot-left">
+                <div>Thank you for shopping with us!</div>
+                <div>Zahra Collection | M.Sohail | 0324-2941974</div>
+              </div>
+              <div class="inv-sign-box">
+                <div class="inv-sign-line"></div>
+                <span>Authorized Signature</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
     </div>
   </div>
-}
 </div>
-</div>
- </div>

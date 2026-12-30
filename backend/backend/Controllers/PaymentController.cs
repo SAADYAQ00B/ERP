@@ -29,6 +29,14 @@ namespace backend.Controllers
 
 				if (dto.Amount <= 0) return BadRequest(new { message = "Amount Must Be Greater Than 0" });
 
+				var allowedMethods = new[] { "Cash", "Cheque", "Online" };
+				var method = dto.Method?.Trim();
+				if (string.IsNullOrWhiteSpace(method) || !allowedMethods.Contains(method))
+					return BadRequest(new { message = "Payment Method Must Be Cash, Cheque or Online" });
+
+				if (dto.PaymentDate == default)
+					return BadRequest(new { message = "Valid Payment Date Is Required" });
+
 				var payment = new Payment
 				{
 					PartyId = dto.PartyId,
@@ -36,10 +44,10 @@ namespace backend.Controllers
 					FabricSupplierId = dto.FabricSupplierId,
 					Amount = dto.Amount,
 					PaymentDate = dto.PaymentDate,
-					Method = dto.Method,
-					Reference = dto.Reference,
-					Note = dto.Note,
-					ProofImage = dto.ProofImage
+					Method = method,
+					Reference = dto.Reference?.Trim(),
+					Note = dto.Note?.Trim(),
+					ProofImage = dto.ProofImage?.Trim()
 				};
 
 				if (dto.PartyId != null)
