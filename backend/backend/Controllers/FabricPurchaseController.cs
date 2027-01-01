@@ -32,14 +32,15 @@ namespace backend.Controllers
 
 		private async Task<string?> Validate(FabricPurchaseDto dto)
 		{
+			if (dto == null) return "Invalid Data";
 			if (!await _context.uom.AnyAsync(u => u.id == dto.UomId)) return "Valid Uom is Required";
 			if (string.IsNullOrWhiteSpace(dto.FabricName)) return "Fabric Name Is Required";
 			if (string.IsNullOrWhiteSpace(dto.Category)) return "Fabric Category Is Required";
-			if (dto.TotalAmount <= 0) return "Total Amount Must be Greater than 0";
 			if (dto.Items == null || dto.Items.Count == 0) return "At least One Row Is Required";
 			if (dto.Items.Any(i => string.IsNullOrWhiteSpace(i.Colour))) return "Colour is Required";
 			if (dto.Items.Any(i => i.Quantity <= 0)) return "Quantity Must be Greater than 0";
-			if (dto.Items.Any(i => i.PurchaseRate < 0)) return "Purchase Rate cannot be negative";
+			if (dto.Items.Any(i => i.PurchaseRate == null || i.PurchaseRate <= 0))
+				return "Purchase Rate Must be Greater than 0";
 			if (dto.Items.GroupBy(i => i.Colour.Trim().ToLower()).Any(g => g.Count() > 1))
 				return "Same Colour Is Added More Than Once";
 			return null;
@@ -56,13 +57,18 @@ namespace backend.Controllers
 			var fabricSupplier = await _context.FabricSupplier.FindAsync(dto.FabricSupplierId);
 			if (fabricSupplier == null) return Fail("Valid FabricSupplier is Required");
 
+			if (!fabricSupplier.IsActive) return Fail("Fabric Supplier Is Deactivated");
+
+			// Server side auto-calculation 
+			var totalAmount = dto.Items.Sum(i => i.Quantity * i.PurchaseRate!.Value);
+
 			var purchase = new FabricPurchase
 			{
 				FabricSupplierId = dto.FabricSupplierId,
 				UomId = dto.UomId,
 				FabricName = dto.FabricName.Trim(),
 				Category = dto.Category.Trim(),
-				TotalAmount = dto.TotalAmount,
+				TotalAmount = totalAmount,
 				Type = dto.Type?.Trim(),
 				Items = dto.Items.Select(i => new FabricPurchaseItem
 				{
@@ -73,7 +79,7 @@ namespace backend.Controllers
 				}).ToList()
 			};
 
-			fabricSupplier.OpeningBalance += dto.TotalAmount;
+			fabricSupplier.OpeningBalance += totalAmount;
 			_context.FabricPurchases.Add(purchase);
 			await _context.SaveChangesAsync();
 			return Ok(new { message = "Fabric Stock Added Successfully", id = purchase.Id });
@@ -190,6 +196,18 @@ namespace backend.Controllers
 			var newSupplier = await _context.FabricSupplier.FindAsync(dto.FabricSupplierId);
 			if (newSupplier == null) return Fail("Valid FabricSupplier is Required");
 
+			if (dto.FabricSupplierId != purchase.FabricSupplierId && !newSupplier.IsActive)
+				return Fail("Fabric Supplier Is Deactivated");
+
+			var allItemIds = purchase.Items.Select(i => i.Id).ToList();
+
+			// FIX #1: Vendor return ke baad vendor change karna BLOCK karo!
+			if (dto.FabricSupplierId != purchase.FabricSupplierId &&
+				await _context.FabricReturns.AnyAsync(r => allItemIds.Contains(r.FabricPurchaseItemId) && r.FabricIssueId == null))
+			{
+				return Fail("Vendor Cannot Be Changed After Returning Fabric. Delete Its Return First");
+			}
+
 			foreach (var old in purchase.Items.Where(o => !dto.Items.Any(n => n.Id == o.Id)).ToList())
 			{
 				if (await _context.FabricIssues.AnyAsync(x => x.FabricPurchaseItemId == old.Id) ||
@@ -210,6 +228,12 @@ namespace backend.Controllers
 				{
 					var used = item.Quantity - await Stock(item);
 					if (n.Quantity < used) return Fail($"{item.Colour}: Quantity Cannot Be Less Than {used}");
+
+					
+					var hasVendorReturn = await _context.FabricReturns
+						.AnyAsync(r => r.FabricPurchaseItemId == item.Id && r.FabricIssueId == null);
+					if (hasVendorReturn && n.PurchaseRate != item.PurchaseRate)
+						return Fail($"{item.Colour}: Purchase Rate Cannot Change After Return To Vendor");
 				}
 
 				item.Colour = n.Colour.Trim();
@@ -218,14 +242,17 @@ namespace backend.Controllers
 				item.PurchaseRate = n.PurchaseRate;
 			}
 
+			// Server side auto-calculation 
+			var totalAmount = dto.Items.Sum(i => i.Quantity * i.PurchaseRate!.Value);
+
 			if (oldSupplier != null) oldSupplier.OpeningBalance -= purchase.TotalAmount;
-			newSupplier.OpeningBalance += dto.TotalAmount;
+			newSupplier.OpeningBalance += totalAmount;
 
 			purchase.FabricSupplierId = dto.FabricSupplierId;
 			purchase.UomId = dto.UomId;
 			purchase.FabricName = dto.FabricName.Trim();
 			purchase.Category = dto.Category.Trim();
-			purchase.TotalAmount = dto.TotalAmount;
+			purchase.TotalAmount = totalAmount;
 			purchase.Type = dto.Type?.Trim();
 
 			await _context.SaveChangesAsync();

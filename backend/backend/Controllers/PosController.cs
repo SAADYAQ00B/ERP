@@ -27,7 +27,12 @@ namespace backend.Controllers
 				if (supplierId.HasValue)
 					query = query.Where(i => i.Product!.SupplierId == supplierId);
 
-				var list = await query
+				var soldMap = await _context.SaleItems.AsNoTracking()
+	.GroupBy(s => s.ProductItemId)
+	.Select(g => new { g.Key, Sold = g.Sum(x => x.Quantity) })
+	.ToDictionaryAsync(x => x.Key, x => x.Sold);
+
+				var items = await query
 					.Select(i => new
 					{
 						ProductId = i.ProductId,
@@ -35,16 +40,28 @@ namespace backend.Controllers
 						FabricName = i.Product!.FabricName,
 						Category = i.Product.Category,
 						Size = i.Size,
-						Unit = i.Product.Uom!.um,
+						Unit = i.Product.Uom != null ? i.Product.Uom.um : "",
 						SaleRate = i.SaleRate,
-						Available = i.Quantity - (_context.SaleItems
-							.Where(s => s.ProductItemId == i.Id)
-							.Sum(s => (decimal?)s.Quantity) ?? 0)
+						i.Quantity
+					})
+					.ToListAsync();
+
+				var list = items
+					.Select(i => new
+					{
+						i.ProductId,
+						i.ItemId,
+						i.FabricName,
+						i.Category,
+						i.Size,
+						i.Unit,
+						i.SaleRate,
+						Available = i.Quantity - soldMap.GetValueOrDefault(i.ItemId)
 					})
 					.Where(x => x.Available > 0)
 					.OrderBy(x => x.FabricName)
 					.ThenBy(x => x.Size)
-					.ToListAsync();
+					.ToList();
 
 				return Ok(list);
 			}

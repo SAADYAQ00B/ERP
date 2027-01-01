@@ -64,17 +64,16 @@
             [height]="'auto'"
             [maxHeight]="'90%'"
           ></dxo-popup>
-          <dxo-form [colCount]="2">
-            <dxi-item dataField="fabricSupplierId"></dxi-item>
-            <dxi-item dataField="uomId"></dxi-item>
-            <dxi-item dataField="fabricName"></dxi-item>
-            <dxi-item dataField="category"></dxi-item>
-            <dxi-item dataField="totalAmount"></dxi-item>
-            <dxi-item dataField="type"></dxi-item>
-            <dxi-item dataField="items" [colSpan]="2">
-              <dxo-label [visible]="false"></dxo-label>
-            </dxi-item>
-          </dxo-form>
+         <dxo-form [colCount]="2">
+  <dxi-item dataField="fabricSupplierId"></dxi-item>
+  <dxi-item dataField="uomId"></dxi-item>
+  <dxi-item dataField="fabricName"></dxi-item>
+  <dxi-item dataField="category"></dxi-item>
+  <dxi-item dataField="type" [colSpan]="2"></dxi-item>
+  <dxi-item dataField="items" [colSpan]="2">
+    <dxo-label [visible]="false"></dxo-label>
+  </dxi-item>
+</dxo-form>
         </dxo-editing>
 
         <dxo-search-panel [visible]="true" [width]="240" placeholder="Search purchase..."></dxo-search-panel>
@@ -153,9 +152,13 @@
             </dxi-column>
             <dxi-column dataField="quantity" caption="Quantity" dataType="number">
               <dxi-validation-rule type="required" message="Quantity is required"></dxi-validation-rule>
+                <dxi-validation-rule type="range" [min]="0.01" message="Quantity must be greater than 0"></dxi-validation-rule>
             </dxi-column>
             <dxi-column dataField="size" caption="Size (optional)"></dxi-column>
-            <dxi-column dataField="purchaseRate" caption="Purchase Rate (optional)" dataType="number"></dxi-column>
+           <dxi-column dataField="purchaseRate" caption="Purchase Rate" dataType="number">
+  <dxi-validation-rule type="required" message="Purchase rate is required"></dxi-validation-rule>
+  <dxi-validation-rule type="range" [min]="0.01" message="Rate must be greater than 0"></dxi-validation-rule>
+</dxi-column>
             <dxo-summary>
               <dxi-total-item column="quantity" summaryType="sum" displayFormat="Total: {0}"></dxi-total-item>
             </dxo-summary>
@@ -346,7 +349,7 @@
         <dxi-column dataField="rate" caption="Rate" dataType="number" format="#,##0.##"></dxi-column>
         <dxi-column dataField="amount" caption="Amount" dataType="number" format="#,##0"></dxi-column>
         <dxi-column dataField="reason" caption="Reason"></dxi-column>
-        <dxi-column type="buttons" caption="Actions" [width]="70">
+       <dxi-column type="buttons" caption="Actions" [width]="85">
           <dxi-button hint="Delete" icon="trash" [onClick]="deleteReturn"></dxi-button>
         </dxi-column>
       </dx-data-grid>

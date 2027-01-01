@@ -1,13 +1,16 @@
 html, body {
   height: 100%;
   margin: 0;
-  overflow: hidden;   /* browser window ki scrolling band */
+  overflow: hidden;
 }
 
 app-root {
   display: block;
   height: 100%;
 }
+
+
+
 
 :root {
   --ws-green: #0F172A;
@@ -884,4 +887,12 @@ textarea {
     font-size: 9px;
     color: #555;
   }
+}
+
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+* {
+  scrollbar-width: none;
 }

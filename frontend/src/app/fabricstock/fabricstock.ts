@@ -134,12 +134,14 @@ export class Fabricstock implements OnInit {
   });
 
   // ---------- KPI Cards ----------
-  cards = computed(() => {
+   cards = computed(() => {
     const items = this.allItems();
     const stockValue = items.reduce((s, x) => s + x.value, 0);
     const pendingIssues = this.issues().filter(x => !x.isApproved);
     const pendingAmt = pendingIssues.reduce((s, x) => s + (x.amount ?? 0), 0);
-    const retAmt = this.returns().reduce((s, x) => s + (x.amount ?? 0), 0);
+    const toVendor = this.returns().filter(x => x.fabricIssueId == null);
+    const fromSup = this.returns().filter(x => x.fabricIssueId != null);
+    const toVendorAmt = toVendor.reduce((s, x) => s + (x.amount ?? 0), 0);
     return [
       {
         label: 'PURCHASES',
@@ -160,10 +162,10 @@ export class Fabricstock implements OnInit {
         sub: `${pendingIssues.length} waiting issues`,
       },
       {
-        label: 'TOTAL RETURNS',
-        value: retAmt,
+        label: 'RETURNED TO VENDORS',
+        value: toVendorAmt,
         prefix: 'Rs. ',
-        sub: `${this.returns().length} return entries`,
+        sub: `${toVendor.length} to vendor · ${fromSup.length} from supplier`,
       },
     ];
   });
@@ -253,10 +255,16 @@ export class Fabricstock implements OnInit {
     this.colourItems = (e.data.items || []).map((i: any) => ({ ...i }));
     setTimeout(() => e.component.cellValue(e.component.getRowIndexByKey(e.key), 'touched', true));
   }
-  onEditorPreparing(e: any) {
+    onEditorPreparing(e: any) {
     if (e.parentType === 'dataRow' && e.dataField === 'fabricSupplierId') {
       const current = e.row?.data?.fabricSupplierId;
       e.editorOptions.dataSource = this.suppliers().filter(s => s.isActive || s.id === current);
+      const hasVendorReturn = (e.row?.data?.items ?? []).some(
+        (i: any) => (i.returnedToFabricSupplier ?? 0) > 0
+      );
+      if (hasVendorReturn) {
+        e.editorOptions.readOnly = true;
+      }
     }
   }
   onRowInserting(e: any) {
@@ -274,9 +282,13 @@ export class Fabricstock implements OnInit {
       this.notify.error('At least one colour row is required');
       return true;
     }
-    const colours = rows.map(r => r.colour?.trim().toLowerCase());
+        const colours = rows.map(r => r.colour?.trim().toLowerCase());
     if (new Set(colours).size !== colours.length) {
       this.notify.error('Same colour is added more than once');
+      return true;
+    }
+    if (rows.some(r => !r.purchaseRate || r.purchaseRate <= 0)) {
+      this.notify.error('Purchase rate must be greater than 0 for every colour row');
       return true;
     }
 
@@ -285,14 +297,14 @@ export class Fabricstock implements OnInit {
       uomId: data.uomId,
       fabricName: data.fabricName,
       category: data.category,
-      totalAmount: data.totalAmount || 0,
+      totalAmount: rows.reduce((sum, r) => sum + (r.quantity || 0) * (r.purchaseRate || 0), 0),
       type: data.type?.trim() || null,
       items: rows.map(r => ({
         id: r.id ?? null,
         colour: r.colour,
         quantity: r.quantity || 0,
         size: r.size?.trim() || null,
-        purchaseRate: r.purchaseRate ?? null,
+        purchaseRate: r.purchaseRate || 0,
       })),
     };
 

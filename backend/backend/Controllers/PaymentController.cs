@@ -54,6 +54,7 @@ namespace backend.Controllers
 				{
 					var party = await _context.Parties.FindAsync(dto.PartyId);
 					if (party == null) return BadRequest(new { message = "Valid Party is Required" });
+					if (!party.IsActive) return BadRequest(new { message = "Party Is Deactivated" });
 					party.OpeningBalance -= dto.Amount;
 					payment.BalanceAfter = party.OpeningBalance;
 				}
@@ -61,6 +62,7 @@ namespace backend.Controllers
 				{
 					var supplier = await _context.Suppliers.FindAsync(dto.SupplierId);
 					if (supplier == null) return BadRequest(new { message = "Valid Supplier Is Required" });
+					if (!supplier.IsActive) return BadRequest(new { message = "Supplier Is Deactivated" });
 					supplier.OpeningBalance -= dto.Amount;
 					payment.BalanceAfter = supplier.OpeningBalance;
 				}
@@ -68,6 +70,7 @@ namespace backend.Controllers
 				{
 					var fabricSupplier = await _context.FabricSupplier.FindAsync(dto.FabricSupplierId);
 					if (fabricSupplier == null) return BadRequest(new { message = "Valid Fabric Supplier Is Required" });
+					if (!fabricSupplier.IsActive) return BadRequest(new { message = "Fabric Supplier Is Deactivated" });
 					fabricSupplier.OpeningBalance -= dto.Amount;
 					payment.BalanceAfter = fabricSupplier.OpeningBalance;
 				}

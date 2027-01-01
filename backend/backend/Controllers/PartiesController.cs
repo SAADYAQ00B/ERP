@@ -192,6 +192,13 @@ namespace backend.Controllers
 				{
 					return NotFound(new { message = "Parties Not Found!.." });
 				}
+
+				bool inUse = partyrec.OpeningBalance != 0
+	|| await _context.Sales.AnyAsync(s => s.PartyId == id)
+	|| await _context.Payments.AnyAsync(p => p.PartyId == id);
+				if (inUse)
+					return BadRequest(new { message = "Party Is In Use And Cannot Be Deleted. Deactivate Instead." });
+
 				_context.Parties.Remove(partyrec);
 				await _context.SaveChangesAsync();
 				return Ok(new { message = "Parties Delete Successfully!.." });

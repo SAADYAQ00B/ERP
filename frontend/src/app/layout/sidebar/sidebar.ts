@@ -9,7 +9,7 @@ import { Authservice } from '../../authservice';
   host: { '[class.collapsed]': 'collapsed()' },
 })
 export class Sidebar {
-  collapsed = signal(localStorage.getItem('sidebarCollapsed') === '1');
+  collapsed = signal(localStorage.getItem('sidebarCollapsed') !== '0');
 
   toggle() {
     this.collapsed.update(v => !v);

@@ -103,6 +103,9 @@ namespace backend.Controllers
 					if (party == null)
 						return BadRequest(new { message = "Valid Party Is Required" });
 
+					if (!party.IsActive)
+						return BadRequest(new { message = "Party Is Deactivated" });
+
 					if (dto.PaidAmount < 0 || dto.PaidAmount > total)
 						return BadRequest(new { message = "Received Amount Must Be Between 0 And Total" });
 
@@ -405,6 +408,9 @@ namespace backend.Controllers
 
 					if (party == null)
 						return BadRequest(new { message = "Valid Party Is Required" });
+
+					if (dto.PartyId != sale.PartyId && !party.IsActive)
+						return BadRequest(new { message = "Party Is Deactivated" });
 
 					if (dto.PaidAmount < 0 || dto.PaidAmount > total)
 						return BadRequest(new { message = "Received Amount Must Be Between 0 And Total" });

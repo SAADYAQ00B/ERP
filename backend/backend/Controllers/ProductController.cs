@@ -25,31 +25,28 @@ namespace backend.Controllers
 				if (dto == null)
 					return BadRequest(new { message = "Invalid Data" });
 
-
-
 				var supplier = await _context.Suppliers.FirstOrDefaultAsync(s => s.Id == dto.SupplierId);
 				if (supplier == null)
-					return BadRequest(new { message = " Valid Supplier is Required" });
+					return BadRequest(new { message = "Valid Supplier is Required" });
+
+				if (!supplier.IsActive)
+					return BadRequest(new { message = "Supplier Is Deactivated" });
 
 				bool uomExists = await _context.uom.AnyAsync(u => u.id == dto.UomId);
 				if (!uomExists)
 					return BadRequest(new { message = "Valid Uom is Required" });
 
 				if (string.IsNullOrWhiteSpace(dto.FabricName))
-					return BadRequest(new { message = "Fabric Name Is Required" });
+					return BadRequest(new { message = "Product Name Is Required" });
 
 				if (string.IsNullOrWhiteSpace(dto.Category))
-					return BadRequest(new { message = "Fabric Category Is Required" });
-
-				if (dto.TotalAmount <= 0)
-					return BadRequest(new { message = "Total Amount Must be Greater than 0" });
+					return BadRequest(new { message = "Product Category Is Required" });
 
 				if (dto.Items == null || dto.Items.Count == 0)
 					return BadRequest(new { message = "At least One Row Is Required" });
 
 				foreach (var item in dto.Items)
 				{
-
 					if (item.Quantity <= 0)
 						return BadRequest(new { message = "Quantity Must be Greater than 0" });
 
@@ -66,6 +63,9 @@ namespace backend.Controllers
 				if (dto.Items.GroupBy(i => i.Size.Trim().ToLower()).Any(g => g.Count() > 1))
 					return BadRequest(new { message = "Same Size Is Added More Than Once" });
 
+				decimal totalAmount = dto.Items.Sum(i => i.Quantity * i.PurchaseRate);
+				if (totalAmount <= 0)
+					return BadRequest(new { message = "Total Amount Must be Greater than 0" });
 
 				var purchase = new Product
 				{
@@ -73,23 +73,23 @@ namespace backend.Controllers
 					UomId = dto.UomId,
 					FabricName = dto.FabricName.Trim(),
 					Category = dto.Category.Trim(),
-					TotalAmount = dto.TotalAmount,
-					Type = dto.Type,
+					TotalAmount = totalAmount,
+					Type = dto.Type?.Trim(),
 					PurcahseDate = DateTime.Now,
 					Items = dto.Items.Select(i => new ProductItem
 					{
 						Quantity = i.Quantity,
-						Size = i.Size,
+						Size = i.Size.Trim(),
 						PurchaseRate = i.PurchaseRate,
 						SaleRate = i.SaleRate
 					}).ToList()
 				};
 
-				supplier.OpeningBalance += dto.TotalAmount;
+				supplier.OpeningBalance += totalAmount;
 				_context.Products.Add(purchase);
 				await _context.SaveChangesAsync();
 
-				return Ok(new { message = "Productl Added Successfully", id = purchase.Id });
+				return Ok(new { message = "Product Added Successfully", id = purchase.Id });
 			}
 			catch (Exception)
 			{
@@ -183,10 +183,6 @@ namespace backend.Controllers
 				if (dto == null)
 					return BadRequest(new { message = "Invalid Data" });
 
-				bool supplierExists = await _context.Suppliers.AnyAsync(s => s.Id == dto.SupplierId);
-				if (!supplierExists)
-					return BadRequest(new { message = " Valid Supplier is Required" });
-
 				bool uomExists = await _context.uom.AnyAsync(u => u.id == dto.UomId);
 				if (!uomExists)
 					return BadRequest(new { message = "Valid Uom is Required" });
@@ -197,16 +193,11 @@ namespace backend.Controllers
 				if (string.IsNullOrWhiteSpace(dto.Category))
 					return BadRequest(new { message = "Product Category Is Required" });
 
-				if (dto.TotalAmount <= 0)
-					return BadRequest(new { message = "Total Amount Must be Greater than 0" });
-
 				if (dto.Items == null || dto.Items.Count == 0)
 					return BadRequest(new { message = "At least One Row Is Required" });
 
 				foreach (var item in dto.Items)
 				{
-					
-
 					if (item.Quantity <= 0)
 						return BadRequest(new { message = "Quantity Must be Greater than 0" });
 
@@ -217,8 +208,15 @@ namespace backend.Controllers
 						return BadRequest(new { message = "Purchase Rate cannot be negative" });
 				}
 
-				
+				if (dto.Items.Any(i => string.IsNullOrWhiteSpace(i.Size)))
+					return BadRequest(new { message = "Size Is Required" });
 
+				if (dto.Items.GroupBy(i => i.Size.Trim().ToLower()).Any(g => g.Count() > 1))
+					return BadRequest(new { message = "Same Size Is Added More Than Once" });
+
+				decimal totalAmount = dto.Items.Sum(i => i.Quantity * i.PurchaseRate);
+				if (totalAmount <= 0)
+					return BadRequest(new { message = "Total Amount Must be Greater than 0" });
 
 				var purchase = await _context.Products
 					.Include(p => p.Items)
@@ -233,18 +231,8 @@ namespace backend.Controllers
 				if (newSupplier == null)
 					return BadRequest(new { message = "Valid Supplier is Required" });
 
-				if (oldSupplier != null)
-					oldSupplier.OpeningBalance -= purchase.TotalAmount;
-
-				newSupplier.OpeningBalance += dto.TotalAmount;
-
-				purchase.SupplierId = dto.SupplierId;
-				purchase.UomId = dto.UomId;
-				purchase.FabricName = dto.FabricName.Trim();
-				purchase.Category = dto.Category.Trim();
-				purchase.TotalAmount = dto.TotalAmount;
-				purchase.Type = dto.Type?.Trim();
-
+				if (dto.SupplierId != purchase.SupplierId && !newSupplier.IsActive)
+					return BadRequest(new { message = "Supplier Is Deactivated" });
 
 				var ids = purchase.Items.Select(i => i.Id).ToList();
 				var soldMap = await _context.SaleItems
@@ -277,6 +265,17 @@ namespace backend.Controllers
 					item.SaleRate = n.SaleRate;
 				}
 
+				if (oldSupplier != null)
+					oldSupplier.OpeningBalance -= purchase.TotalAmount;
+
+				newSupplier.OpeningBalance += totalAmount;
+
+				purchase.SupplierId = dto.SupplierId;
+				purchase.UomId = dto.UomId;
+				purchase.FabricName = dto.FabricName.Trim();
+				purchase.Category = dto.Category.Trim();
+				purchase.TotalAmount = totalAmount;
+				purchase.Type = dto.Type?.Trim();
 
 				await _context.SaveChangesAsync();
 

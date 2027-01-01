@@ -227,27 +227,59 @@
     </div>
   }
 
-  <!-- ===== TAB 4: SUPPLIER ACCOUNTS ===== -->
+   <!-- ===== TAB 4: SUPPLIER ACCOUNTS (LEDGER WHEN 1 SUPPLIER SELECTED) ===== -->
   @if (tab() === 'suppliers') {
-    <div class="card grid-card">
-      <dx-data-grid
-        [dataSource]="data().fabricSuppliers"
-        [showBorders]="true"
-        [columnAutoWidth]="true"
-        [allowColumnResizing]="true"
-        (onExporting)="onExporting($event, 'Fabric_Suppliers')"
-      >
-        <dxo-data-grid-export [enabled]="true" [formats]="['xlsx', 'pdf']"></dxo-data-grid-export>
-        <dxo-search-panel [visible]="true" [width]="250" placeholder="Search supplier..."></dxo-search-panel>
-        <dxo-paging [pageSize]="15"></dxo-paging>
-        <dxo-pager [visible]="true" [showPageSizeSelector]="true" [allowedPageSizes]="[15, 30, 50]" [showInfo]="true" [showNavigationButtons]="true"></dxo-pager>
-        <dxi-column dataField="name" caption="Fabric Supplier"></dxi-column>
-        <dxi-column dataField="phone" caption="Phone"></dxi-column>
-        <dxi-column dataField="purchased" caption="Purchased" dataType="number" format="#,##0.##"></dxi-column>
-        <dxi-column dataField="returned" caption="Returned" dataType="number" format="#,##0.##"></dxi-column>
-        <dxi-column dataField="paid" caption="Paid" dataType="number" format="#,##0.##"></dxi-column>
-        <dxi-column dataField="remaining" caption="Balance" dataType="number" format="#,##0.##"></dxi-column>
-      </dx-data-grid>
-    </div>
+    @if (ledger(); as l) {
+      <div class="card solo">
+        <h4>{{ selectedSupplier()?.name }}</h4>
+        <p class="card-sub">{{ selectedSupplier()?.phone }} · {{ selectedSupplier()?.address }}</p>
+        <h2>Current balance: Rs. {{ selectedSupplier()?.openingBalance | number }}</h2>
+      </div>
+
+      <div class="card grid-card">
+        <dx-data-grid
+          [dataSource]="l.rows"
+          [showBorders]="true"
+          [columnAutoWidth]="true"
+          [allowColumnResizing]="true"
+          noDataText="No transactions in this range"
+          (onExporting)="onLedgerExporting($event)"
+        >
+          <dxo-data-grid-export [enabled]="true" [formats]="['xlsx', 'pdf']"></dxo-data-grid-export>
+          <dxo-search-panel [visible]="true" [width]="250" placeholder="Search statement..."></dxo-search-panel>
+          <dxo-paging [pageSize]="20"></dxo-paging>
+          <dxo-pager [visible]="true" [showPageSizeSelector]="true" [allowedPageSizes]="[15, 20, 50]" [showInfo]="true"></dxo-pager>
+
+          <dxi-column dataField="date" caption="Date" dataType="date" format="dd MMM yyyy"></dxi-column>
+          <dxi-column dataField="type" caption="Type"></dxi-column>
+          <dxi-column dataField="ref" caption="Reference"></dxi-column>
+          <dxi-column dataField="method" caption="Method / Reason"></dxi-column>
+          <dxi-column dataField="debit" caption="Purchased" dataType="number" format="#,##0"></dxi-column>
+          <dxi-column dataField="credit" caption="Paid / Returned" dataType="number" format="#,##0"></dxi-column>
+          <dxi-column dataField="balance" caption="Balance" dataType="number" format="#,##0"></dxi-column>
+        </dx-data-grid>
+      </div>
+    } @else {
+      <div class="card grid-card">
+        <dx-data-grid
+          [dataSource]="data().fabricSuppliers"
+          [showBorders]="true"
+          [columnAutoWidth]="true"
+          [allowColumnResizing]="true"
+          (onExporting)="onExporting($event, 'Fabric_Suppliers')"
+        >
+          <dxo-data-grid-export [enabled]="true" [formats]="['xlsx', 'pdf']"></dxo-data-grid-export>
+          <dxo-search-panel [visible]="true" [width]="250" placeholder="Search supplier..."></dxo-search-panel>
+          <dxo-paging [pageSize]="15"></dxo-paging>
+          <dxo-pager [visible]="true" [showPageSizeSelector]="true" [allowedPageSizes]="[15, 30, 50]" [showInfo]="true" [showNavigationButtons]="true"></dxo-pager>
+          <dxi-column dataField="name" caption="Fabric Supplier"></dxi-column>
+          <dxi-column dataField="phone" caption="Phone"></dxi-column>
+          <dxi-column dataField="purchased" caption="Purchased" dataType="number" format="#,##0.##"></dxi-column>
+          <dxi-column dataField="returned" caption="Returned" dataType="number" format="#,##0.##"></dxi-column>
+          <dxi-column dataField="paid" caption="Paid" dataType="number" format="#,##0.##"></dxi-column>
+          <dxi-column dataField="remaining" caption="Balance" dataType="number" format="#,##0.##"></dxi-column>
+        </dx-data-grid>
+      </div>
+    }
   }
 </div>
